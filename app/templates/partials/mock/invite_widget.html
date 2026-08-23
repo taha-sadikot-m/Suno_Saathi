@@ -1,0 +1,12 @@
+{% from "partials/icons.html" import icon %}
+{# Static, non-interactive invite widget used on marketing and empty states. #}
+<div class="mock-frame">
+  <p class="eyebrow">Shareable link</p>
+  <div class="mt-3 flex min-w-0 items-center gap-2">
+    <span class="flex h-11 min-w-0 flex-1 items-center rounded-sm border border-hairline bg-surface-soft px-3 text-body-md text-body">
+      <span class="min-w-0 truncate">sunosaathi.app/c/8f2a-41dc</span>
+    </span>
+    <span class="cta-small" aria-hidden="true">{{ icon('copy', 'h-4 w-4') }} Copy</span>
+  </div>
+  <p class="field-hint">Both people sign in, then the call starts.</p>
+</div>

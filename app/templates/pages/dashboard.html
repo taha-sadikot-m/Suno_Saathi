@@ -1,0 +1,121 @@
+{% extends "layouts/app.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Dashboard — Suno Saathi{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap items-start justify-between gap-6">
+  <div>
+    <p class="eyebrow">Dashboard</p>
+    <h1 class="mt-3 text-display-md text-ink">Hello, {{ user.name.split(' ')[0] }}</h1>
+    <p class="mt-3 text-title-md text-body">
+      Create a call, share the link, or reopen a transcript.
+    </p>
+  </div>
+  {# The sidebar carries the primary action on desktop, so this appears only when the sidebar is hidden. #}
+  <form method="post" action="{{ url_for('calls.create_call') }}" class="lg:hidden">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button type="submit" class="cta-primary">
+    {{ icon('plus', 'h-4 w-4') }} Create a call
+    </button>
+  </form>
+</div>
+
+<section class="mt-10 grid gap-4 sm:grid-cols-3" aria-label="Your activity">
+  {% for stat in stats %}
+  <div class="stat-tile">
+    <p class="text-body-md text-muted">{{ stat.label }}</p>
+    <p class="mt-2 text-title-lg text-ink">{{ stat.figure }}</p>
+    <p class="mt-1 text-body-md text-muted">{{ stat.detail }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="mt-14" aria-labelledby="history-heading">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 id="history-heading" class="text-title-lg text-ink">Call history</h2>
+      <p class="mt-1 text-body-md text-muted">Transcripts stay private to the two participants.</p>
+    </div>
+  </div>
+
+  {% if empty %}
+  <div class="mt-6 rounded-lg bg-signature-cream p-8 sm:p-10">
+    <div class="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+      <div>
+        <h3 class="text-title-lg text-ink">No calls yet</h3>
+        <p class="mt-3 max-w-md text-body-md text-body">
+          Create a call to get a shareable link. The other person signs in with
+          their own account, and the call starts as soon as you are both in.
+        </p>
+        <form method="post" action="{{ url_for('calls.create_call') }}" class="mt-6">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="cta-primary">
+          {{ icon('plus', 'h-4 w-4') }} Create your first call
+          </button>
+        </form>
+      </div>
+      <div>
+        {% include "partials/mock/invite_widget.html" %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <ul class="mt-6 divide-y divide-hairline overflow-hidden rounded-md border border-hairline">
+    {% for call in calls %}
+    <li>
+      {% if call.transcript_id %}
+      <a href="{{ url_for('transcripts.view', transcript_id=call.transcript_id) }}"
+         class="flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-surface-soft sm:flex-nowrap sm:p-5">
+        <span class="avatar-initials">{{ call.other_initials }}</span>
+
+        <span class="min-w-0 flex-1">
+          <span class="block text-label-md text-ink">{{ call.other_name }}</span>
+          <span class="mt-1 block text-body-md text-muted">{{ call.profile_note }}</span>
+        </span>
+
+        <span class="chip-soft shrink-0">{{ call.language_pair }}</span>
+
+        <span class="w-full shrink-0 sm:w-40">
+          <span class="block text-body-md text-ink">{{ call.date }}</span>
+          <span class="mt-1 block text-body-md text-muted">{{ call.time }} · {{ call.duration }}</span>
+        </span>
+
+        <span class="ml-auto flex shrink-0 items-center gap-3">
+          <span class="hidden text-body-md text-muted sm:inline">Transcript</span>
+          <span class="text-muted">{{ icon('chevron-right', 'h-5 w-5') }}</span>
+        </span>
+      </a>
+      {% else %}
+      <div class="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap sm:p-5">
+        <span class="avatar-initials">{{ call.other_initials }}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-label-md text-ink">{{ call.other_name }}</span>
+          <span class="mt-1 block text-body-md text-muted">{{ call.profile_note }}</span>
+        </span>
+        <span class="chip-soft">{{ call.status }}</span>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="mt-14 rounded-md border border-hairline p-6" aria-labelledby="profile-heading">
+  <div class="flex flex-wrap items-start justify-between gap-6">
+    <div>
+      <h2 id="profile-heading" class="text-title-md text-ink">Your call profile</h2>
+      <p class="mt-2 max-w-lg text-body-md text-body">
+        Loaded automatically at the start of every call, for both participants.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <span class="chip">{{ icon('ear', 'h-4 w-4') }} {{ user.hearing_status.value | replace('_', ' ') | title }}</span>
+        <span class="chip">{{ icon('mic', 'h-4 w-4') }} {{ user.speaking_ability.value | replace('_', ' ') | title }}</span>
+        <span class="chip">{{ icon('globe', 'h-4 w-4') }} {{ 'English' if user.preferred_language.value == 'en' else 'Hindi' }}</span>
+        <span class="chip">{{ icon('type', 'h-4 w-4') }} {{ user.caption_font_size.value | replace('_', ' ') | title }} captions, {{ user.caption_position.value }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('profile.settings') }}" class="cta-secondary">Edit profile</a>
+  </div>
+</section>
+{% endblock %}

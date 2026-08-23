@@ -1,0 +1,37 @@
+{% from "partials/icons.html" import icon %}
+<header class="border-b border-white/10">
+  <div class="mx-auto flex h-16 w-full max-w-content items-center justify-between gap-4 px-6 lg:px-12">
+    <div class="flex items-center gap-4">
+      <span class="text-white">
+        {% with wordmark = false, size = 'h-6 w-6' %}
+          {% include "partials/logo.html" %}
+        {% endwith %}
+      </span>
+      <span class="flex items-center gap-2 text-body-md text-white/60">
+        {% if call_state == 'active' %}
+        <span class="h-2 w-2 rounded-full bg-success-border"></span>
+        {% elif call_state == 'waiting' %}
+        <span class="h-2 w-2 animate-pulse-dot rounded-full bg-signature-yellow motion-reduce:animate-none"></span>
+        {% else %}
+        <span class="h-2 w-2 rounded-full bg-white/40"></span>
+        {% endif %}
+        <span data-call-state-label>{{ call_state_label }}</span>
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      {% if call_state == 'active' %}
+      <span class="chip-on-dark">
+        {{ icon('clock', 'h-4 w-4') }}
+        <span data-call-timer>00:00</span>
+      </span>
+      <span class="hidden chip-on-dark sm:inline-flex">{{ icon('globe', 'h-4 w-4') }} EN to HI</span>
+      <span class="hidden chip-on-dark lg:inline-flex">Strong connection</span>
+      {% else %}
+      <a href="{{ url_for('profile.dashboard') }}" class="text-body-md text-white/70 hover:text-white">
+        Back to dashboard
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</header>

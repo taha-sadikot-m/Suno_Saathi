@@ -1,0 +1,16 @@
+{% from "partials/icons.html" import icon %}
+{# Static type-to-speak composer fragment for marketing surfaces. #}
+<div class="mock-frame">
+  <p class="eyebrow">Type to speak</p>
+  <div class="mt-3 rounded-sm border border-hairline bg-surface-soft px-4 py-3">
+    <p class="text-body-md text-ink">
+      I will be five minutes late<span class="ml-0.5 inline-block animate-caret motion-reduce:animate-none">|</span>
+    </p>
+  </div>
+  <div class="mt-3 flex items-center justify-between gap-3">
+    <span class="flex items-center gap-2 text-body-md text-muted">
+      {{ icon('speaker-wave', 'h-4 w-4') }} Spoken in Hindi
+    </span>
+    <span class="cta-small" aria-hidden="true">Send</span>
+  </div>
+</div>

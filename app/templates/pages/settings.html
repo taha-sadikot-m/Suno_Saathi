@@ -1,0 +1,185 @@
+{% extends "layouts/app.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Settings — Suno Saathi{% endblock %}
+
+{% block content %}
+<div class="border-b border-hairline pb-8">
+  <p class="eyebrow">Settings</p>
+  <h1 class="mt-3 text-display-md text-ink">Profile and preferences</h1>
+  <p class="mt-3 max-w-2xl text-title-md text-body">
+    These settings drive every call. Changing them here changes the call screen
+    for you, not for the other participant.
+  </p>
+</div>
+
+<form method="post" action="{{ url_for('profile.settings') }}" class="divide-y divide-hairline">
+  {{ form.csrf_token }}
+
+  {# Account -------------------------------------------------------------- #}
+  <section class="grid gap-6 py-10 lg:grid-cols-[280px_1fr] lg:gap-12">
+    <div>
+      <h2 class="text-title-md text-ink">Account</h2>
+      <p class="mt-2 text-body-md text-body">Your login email and password.</p>
+    </div>
+    <div class="max-w-md space-y-5">
+      <div>
+        <label class="field-label" for="settings-email">Email</label>
+        <input id="settings-email" type="email" value="{{ user.email }}" readonly
+               class="field-input bg-surface-soft text-muted" />
+        <p class="field-hint">Email changes are not part of the MVP.</p>
+      </div>
+      <div>
+        <label class="field-label" for="current-password">Current password</label>
+        <input id="current-password" name="current_password" type="password" autocomplete="current-password" class="field-input" />
+        {% if form.current_password.errors %}<p class="mt-2 text-body-md text-error">{{ form.current_password.errors[0] }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="field-label" for="new-password">New password</label>
+        <input id="new-password" name="new_password" type="password" autocomplete="new-password" class="field-input" />
+        {% if form.new_password.errors %}<p class="mt-2 text-body-md text-error">{{ form.new_password.errors[0] }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="field-label" for="confirm-password">Confirm new password</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" class="field-input" />
+        {% if form.confirm_password.errors %}<p class="mt-2 text-body-md text-error">{{ form.confirm_password.errors[0] }}</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# Hearing -------------------------------------------------------------- #}
+  <section class="grid gap-6 py-10 lg:grid-cols-[280px_1fr] lg:gap-12">
+    <div>
+      <h2 class="text-title-md text-ink">Hearing</h2>
+      <p class="mt-2 text-body-md text-body">Controls how much room captions take on the call screen.</p>
+    </div>
+    <fieldset class="max-w-lg space-y-3">
+      <legend class="sr-only">Hearing status</legend>
+      {% for value, label, detail, ico in [
+        ('hearing', 'I hear normally', 'Captions available on demand', 'volume'),
+        ('hard_of_hearing', 'Hard of hearing', 'Captions prominent, volume kept', 'ear'),
+        ('deaf', 'Deaf', 'Captions take the whole stage', 'captions')
+      ] %}
+      <label class="option-card">
+        <input type="radio" name="hearing_status" value="{{ value }}" class="radio radio-primary mt-0.5"
+               {% if user.hearing_status == value %}checked{% endif %} />
+        <span class="flex flex-1 items-start gap-3">
+          <span class="mt-0.5 text-muted">{{ icon(ico) }}</span>
+          <span>
+            <span class="block text-label-md text-ink">{{ label }}</span>
+            <span class="mt-1 block text-body-md text-body">{{ detail }}</span>
+          </span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+  </section>
+
+  {# Speaking ------------------------------------------------------------- #}
+  <section class="grid gap-6 py-10 lg:grid-cols-[280px_1fr] lg:gap-12">
+    <div>
+      <h2 class="text-title-md text-ink">Speaking</h2>
+      <p class="mt-2 text-body-md text-body">Decides whether the type-to-speak field is shown.</p>
+    </div>
+    <fieldset class="max-w-lg space-y-3">
+      <legend class="sr-only">Speaking ability</legend>
+      {% for value, label, detail, ico in [
+        ('can_speak', 'I can speak', 'Reply with your voice', 'mic'),
+        ('cannot_speak', 'I cannot speak', 'Type and the other person hears a voice', 'keyboard')
+      ] %}
+      <label class="option-card">
+        <input type="radio" name="speaking_ability" value="{{ value }}" class="radio radio-primary mt-0.5"
+               {% if user.speaking_ability == value %}checked{% endif %} />
+        <span class="flex flex-1 items-start gap-3">
+          <span class="mt-0.5 text-muted">{{ icon(ico) }}</span>
+          <span>
+            <span class="block text-label-md text-ink">{{ label }}</span>
+            <span class="mt-1 block text-body-md text-body">{{ detail }}</span>
+          </span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+  </section>
+
+  {# Language ------------------------------------------------------------- #}
+  <section class="grid gap-6 py-10 lg:grid-cols-[280px_1fr] lg:gap-12">
+    <div>
+      <h2 class="text-title-md text-ink">Language</h2>
+      <p class="mt-2 text-body-md text-body">Captions and spoken replies arrive in this language.</p>
+    </div>
+    <fieldset class="max-w-lg space-y-3">
+      <legend class="sr-only">Preferred language</legend>
+      {% for value, label in [('en', 'English'), ('hi', 'Hindi')] %}
+      <label class="option-card">
+        <input type="radio" name="preferred_language" value="{{ value }}" class="radio radio-primary mt-0.5"
+               {% if user.preferred_language == value %}checked{% endif %} />
+        <span class="flex flex-1 items-start gap-3">
+          <span class="mt-0.5 text-muted">{{ icon('globe') }}</span>
+          <span class="text-label-md text-ink">{{ label }}</span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+  </section>
+
+  {# Captions ------------------------------------------------------------- #}
+  <section class="grid gap-6 py-10 lg:grid-cols-[280px_1fr] lg:gap-12">
+    <div>
+      <h2 class="text-title-md text-ink">Captions</h2>
+      <p class="mt-2 text-body-md text-body">Size and position, previewed live on the right.</p>
+    </div>
+
+    <div class="max-w-lg space-y-8">
+      <fieldset>
+        <legend class="field-label">Font size</legend>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {% for value, label in [('small','Small'),('medium','Medium'),('large','Large'),('extra_large','Extra large')] %}
+          <label class="option-card-compact">
+            <input type="radio" name="caption_font_size" value="{{ value }}" class="sr-only"
+                   {% if user.caption_font_size == value %}checked{% endif %} />
+            <span>{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="field-label">Position on screen</legend>
+        <div class="grid grid-cols-2 gap-2">
+          {% for value, label in [('top','Top'),('bottom','Bottom')] %}
+          <label class="option-card-compact">
+            <input type="radio" name="caption_position" value="{{ value }}" class="sr-only"
+                   {% if user.caption_position == value %}checked{% endif %} />
+            <span>{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="rounded-lg bg-surface-dark p-6">
+        <div class="flex items-center justify-between pb-4">
+          <span class="flex items-center gap-2 text-body-md text-white/60">
+            <span class="h-2 w-2 animate-pulse-dot rounded-full bg-success-border motion-reduce:animate-none"></span>
+            Preview
+          </span>
+          <span class="chip-on-dark">HI to EN</span>
+        </div>
+        <div data-caption-preview class="flex min-h-44 flex-col justify-end border-t border-white/10 pt-5">
+          <p data-caption-preview-text class="text-cap-large text-white">
+            Namaste, aap mujhe sun sakte hain?
+          </p>
+          <p class="mt-3 text-body-md text-white/55">Hello, can you hear me?</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="flex flex-wrap items-center justify-between gap-4 py-8">
+    <p class="text-body-md text-muted">Changes apply to your next call immediately.</p>
+    <div class="flex gap-3">
+      <a href="{{ url_for('profile.dashboard') }}" class="cta-secondary">Cancel</a>
+      <button type="submit" class="cta-primary">Save changes</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

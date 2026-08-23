@@ -1,0 +1,252 @@
+{% extends "layouts/auth.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Accessibility profile — Suno Saathi{% endblock %}
+{% block form_width %}max-w-xl{% endblock %}
+
+{% block content %}
+<form data-onboarding method="post" action="{{ url_for('profile.onboarding') }}">
+  {{ form.csrf_token }}
+  <p class="sr-only" aria-live="polite" data-step-announcement></p>
+  <div class="flex items-center justify-between gap-4">
+    <p class="eyebrow">Step <span data-step-current>1</span> of 5</p>
+    <p class="text-body-md text-muted">Change anytime</p>
+  </div>
+
+  <div class="mt-3 flex gap-2" role="progressbar" aria-label="Onboarding progress"
+       aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"
+       aria-valuetext="Step 1 of 5" data-step-progress>
+    {% for i in range(5) %}
+    <span class="h-1 flex-1 rounded-full bg-surface-strong" data-step-bar></span>
+    {% endfor %}
+  </div>
+
+  {# Step 1 — hearing #}
+  <section class="mt-7" data-step-panel>
+    <h1 class="text-title-lg text-ink" tabindex="-1">How do you hear?</h1>
+    <p class="mt-2 text-body-md text-body">This decides how prominent captions and audio controls are.</p>
+    <fieldset class="mt-5 space-y-2.5">
+      <legend class="sr-only">Hearing status</legend>
+      {% for value, label, detail, ico in [
+        ('hearing', 'I hear normally', 'Audio first, captions available on demand', 'volume'),
+        ('hard_of_hearing', 'Hard of hearing', 'Captions prominent, volume control kept', 'ear'),
+        ('deaf', 'Deaf', 'Captions take the whole stage, audio de-emphasised', 'captions')
+      ] %}
+      <label class="option-card onboarding-option">
+        <input type="radio" name="hearing_status" value="{{ value }}" data-label="{{ label }}"
+               class="radio radio-primary mt-0.5" {% if loop.first %}checked{% endif %} />
+        <span class="flex flex-1 items-start gap-3">
+          <span class="mt-0.5 text-muted">{{ icon(ico) }}</span>
+          <span>
+            <span class="block text-label-md text-ink">{{ label }}</span>
+            <span class="mt-1 block text-body-md text-body">{{ detail }}</span>
+          </span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="mt-6 flex justify-end">
+      <button type="button" class="cta-primary" data-next-step>
+        Continue {{ icon('arrow-right', 'h-4 w-4') }}
+      </button>
+    </div>
+  </section>
+
+  {# Step 2 — speaking #}
+  <section class="mt-7 hidden" data-step-panel>
+    <h1 class="text-title-lg text-ink" tabindex="-1">Do you speak on calls?</h1>
+    <p class="mt-2 text-body-md text-body">If you cannot speak, a type-to-speak field stays on screen.</p>
+    <fieldset class="mt-5 space-y-2.5">
+      <legend class="sr-only">Speaking ability</legend>
+      {% for value, label, detail, ico in [
+        ('can_speak', 'I can speak', 'You reply with your voice as usual', 'mic'),
+        ('cannot_speak', 'I cannot speak', 'You type and the other person hears a natural voice', 'keyboard')
+      ] %}
+      <label class="option-card onboarding-option">
+        <input type="radio" name="speaking_ability" value="{{ value }}" data-label="{{ label }}"
+               class="radio radio-primary mt-0.5" {% if loop.first %}checked{% endif %} />
+        <span class="flex flex-1 items-start gap-3">
+          <span class="mt-0.5 text-muted">{{ icon(ico) }}</span>
+          <span>
+            <span class="block text-label-md text-ink">{{ label }}</span>
+            <span class="mt-1 block text-body-md text-body">{{ detail }}</span>
+          </span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="mt-6 flex justify-between gap-3">
+      <button type="button" class="cta-secondary" data-prev-step>Back</button>
+      <button type="button" class="cta-primary" data-next-step>
+        Continue {{ icon('arrow-right', 'h-4 w-4') }}
+      </button>
+    </div>
+  </section>
+
+  {# Step 3 — language #}
+  <section class="mt-7 hidden" data-step-panel>
+    <h1 class="text-title-lg text-ink" tabindex="-1">Which language do you use?</h1>
+    <p class="mt-2 text-body-md text-body">
+      Captions and typed replies arrive in this language. Translation happens
+      automatically when the other person differs.
+    </p>
+    <fieldset class="mt-5 space-y-2.5">
+      <legend class="sr-only">Preferred language</legend>
+      {% for value, label, detail in [
+        ('en', 'English', 'Captions and voice in English'),
+        ('hi', 'Hindi', 'Captions and voice in Hindi')
+      ] %}
+      <label class="option-card onboarding-option">
+        <input type="radio" name="preferred_language" value="{{ value }}" data-label="{{ label }}"
+               class="radio radio-primary mt-0.5" {% if loop.first %}checked{% endif %} />
+        <span class="flex flex-1 items-start gap-3">
+          <span class="mt-0.5 text-muted">{{ icon('globe') }}</span>
+          <span>
+            <span class="block text-label-md text-ink">{{ label }}</span>
+            <span class="mt-1 block text-body-md text-body">{{ detail }}</span>
+          </span>
+        </span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <div class="mt-6 flex justify-between gap-3">
+      <button type="button" class="cta-secondary" data-prev-step>Back</button>
+      <button type="button" class="cta-primary" data-next-step>
+        Continue {{ icon('arrow-right', 'h-4 w-4') }}
+      </button>
+    </div>
+  </section>
+
+  {# Step 4 — captions #}
+  <section class="mt-7 hidden" data-step-panel>
+    <h1 class="text-title-lg text-ink" tabindex="-1">How should captions look?</h1>
+    <p class="mt-2 text-body-md text-body">The room preview updates as you choose.</p>
+
+    <fieldset class="mt-5">
+      <legend class="field-label">Font size</legend>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {% for value, label in [('small','Small'),('medium','Medium'),('large','Large'),('extra_large','Extra large')] %}
+        <label class="option-card-compact">
+          <input type="radio" name="caption_font_size" value="{{ value }}" data-label="{{ label }}"
+                 class="sr-only" {% if value == 'large' %}checked{% endif %} />
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-6">
+      <legend class="field-label">Position on screen</legend>
+      <div class="grid grid-cols-2 gap-2">
+        {% for value, label in [('top','Top'),('bottom','Bottom')] %}
+        <label class="option-card-compact">
+          <input type="radio" name="caption_position" value="{{ value }}" data-label="{{ label }}"
+                 class="sr-only" {% if value == 'bottom' %}checked{% endif %} />
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="mt-6 flex justify-between gap-3">
+      <button type="button" class="cta-secondary" data-prev-step>Back</button>
+      <button type="button" class="cta-primary" data-next-step>
+        Review {{ icon('arrow-right', 'h-4 w-4') }}
+      </button>
+    </div>
+  </section>
+
+  {# Review #}
+  <section class="mt-7 hidden" data-step-panel>
+    <h1 class="text-title-lg text-ink" tabindex="-1">Your room is ready</h1>
+    <p class="mt-2 text-body-md text-body">Every call loads these settings automatically.</p>
+
+    <dl class="mt-5 divide-y divide-hairline border-y border-hairline">
+      {% for field, label in [
+        ('hearing_status', 'Hearing'),
+        ('speaking_ability', 'Speaking'),
+        ('preferred_language', 'Language'),
+        ('caption_font_size', 'Caption size'),
+        ('caption_position', 'Caption position')
+      ] %}
+      <div class="flex items-baseline justify-between gap-4 py-2.5">
+        <dt class="text-body-md text-muted">{{ label }}</dt>
+        <dd class="text-label-md text-ink" data-review="{{ field }}">—</dd>
+      </div>
+      {% endfor %}
+    </dl>
+
+    <div class="mt-6 flex justify-between gap-3">
+      <button type="button" class="cta-secondary" data-prev-step>Back</button>
+      <button type="submit" class="cta-primary">
+        Save profile and continue {{ icon('arrow-right', 'h-4 w-4') }}
+      </button>
+    </div>
+  </section>
+</form>
+{% endblock %}
+
+{% block aside %}
+<div data-room-preview aria-live="polite">
+  <p class="eyebrow-on-dark">Your room preview</p>
+  <div class="mt-2 flex items-end justify-between gap-4">
+    <div>
+      <h2 class="text-title-md text-white" data-preview-title>Audio first, captions ready</h2>
+      <p class="mt-1 text-body-md text-white/55" data-preview-note>
+        Captions stay compact while the audio controls remain available.
+      </p>
+    </div>
+    <span class="chip-on-dark shrink-0" data-preview-step>Hearing</span>
+  </div>
+
+  <div class="onboarding-room mt-5">
+    <div class="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <span class="flex min-w-0 items-center gap-2 text-body-md text-white/65">
+        <span class="relative flex h-2 w-2 shrink-0">
+          <span class="absolute inline-flex h-2 w-2 animate-pulse-dot rounded-full bg-success-border motion-reduce:animate-none"></span>
+        </span>
+        <span class="truncate">Priya is connected</span>
+      </span>
+      <span class="chip-on-dark shrink-0" data-preview-language-pair>HI → EN</span>
+    </div>
+
+    <div class="flex items-center justify-center gap-1.5 border-b border-white/10 py-3" data-preview-audio>
+      {% for height in [3,5,7,4,8,6,3,5,7,4,6,3] %}
+      <span class="wave-bar bg-signature-gold/80 motion-reduce:animate-none"
+            style="height: {{ height * 2 }}px"></span>
+      {% endfor %}
+      <span class="ml-3 text-body-md text-white/55" data-preview-audio-label>Conversation audio</span>
+    </div>
+
+    <div data-caption-preview class="flex min-h-52 flex-col justify-end px-4 py-4">
+      <div data-preview-caption-stage>
+        <p class="text-body-md text-white/50">Priya · now</p>
+        <p data-caption-preview-text data-preview-primary class="mt-1 text-cap-large text-white">
+          Namaste, aap mujhe sun sakte hain?
+        </p>
+        <p data-preview-translation class="mt-2 text-body-md text-white/55">
+          Hello, can you hear me?
+        </p>
+      </div>
+
+      <div class="mt-4 hidden rounded-md border border-white/10 bg-white/[0.05] p-3" data-preview-composer>
+        <p class="text-body-md text-white/50">Type to speak</p>
+        <div class="mt-2 flex items-center justify-between gap-3 rounded-md bg-white px-3 py-2">
+          <span class="truncate text-body-md text-muted">Type your reply…</span>
+          <span class="text-label-md text-ink">Speak</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center gap-3 border-t border-white/10 px-4 py-3">
+      <span class="preview-control" data-preview-mic>{{ icon('mic', 'h-4 w-4') }} <span>Mic on</span></span>
+      <span class="preview-control" data-preview-volume>{{ icon('volume', 'h-4 w-4') }} <span>Volume</span></span>
+      <span class="preview-control">{{ icon('captions', 'h-4 w-4') }} <span>Captions</span></span>
+    </div>
+  </div>
+
+  <p class="mt-4 flex items-start gap-2 text-body-md text-white/55">
+    {{ icon('check', 'mt-0.5 h-4 w-4 shrink-0 text-success-border') }}
+    <span data-preview-explanation>Your choices update this room before you join your first call.</span>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="auth-shell">
+  <header class="auth-shell-header">
+    <div class="flex w-full items-center justify-between gap-4">
+      <a href="{{ url_for('pages.landing') }}" class="text-ink" aria-label="Suno Saathi home">
+        {% include "partials/logo.html" %}
+      </a>
+      <p class="hidden text-body-md text-muted sm:block">Private, accessible 1:1 calls</p>
+    </div>
+  </header>
+
+  <main id="main" class="auth-shell-main">
+    <div class="auth-card">
+      <section class="auth-card-content" aria-label="Account details">
+        <div class="mx-auto w-full {% block form_width %}max-w-md{% endblock %}">
+          {% include "partials/flash_messages.html" %}
+          {% block content %}{% endblock %}
+        </div>
+      </section>
+
+      <aside class="auth-card-preview">
+        <div class="w-full">
+          {% block aside %}
+          <p class="eyebrow-on-dark">Live captions</p>
+          <h2 class="mt-3 max-w-md text-balance text-title-lg text-white">
+            A conversation that does not wait for an interpreter.
+          </h2>
+          <div class="mt-6 max-w-lg">
+            {% with on_dark = true %}
+              {% include "partials/mock/caption_stream.html" %}
+            {% endwith %}
+          </div>
+          {% endblock %}
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="auth-shell-footer">
+    <p>Hindi and English · Audio only · Private 1:1 calls</p>
+  </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "layouts/admin.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/admin_badges.html" import call_status, entry_type %}
+{% block title %}Call detail — Admin — Suno Saathi{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin.calls') }}" class="link-inline inline-flex items-center gap-1.5 text-body-md">
+  {{ icon('arrow-left', 'h-4 w-4') }} Back to calls
+</a>
+
+<p class="eyebrow mt-6">Call</p>
+<h1 class="mt-3 text-display-md text-ink">
+  {{ call.host.name }}{% if call.guest %} and {{ call.guest.name }}{% endif %}
+</h1>
+<div class="mt-4 flex flex-wrap items-center gap-3">
+  {{ call_status(call.status) }}
+  <span class="chip-soft">{{ icon('clock', 'h-4 w-4') }} {{ duration_label(call.duration_seconds) }}</span>
+  <span class="chip-soft">{{ icon('transcript', 'h-4 w-4') }} {{ entries | length }} transcript lines</span>
+</div>
+
+<section class="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Participants">
+  <div class="card-flat">
+    <p class="eyebrow">Host</p>
+    <div class="mt-3 flex items-center gap-3">
+      <span class="avatar-initials">{{ call.host.initials }}</span>
+      <div class="min-w-0">
+        <a class="link-inline block truncate text-label-md"
+           href="{{ url_for('admin.user_detail', user_id=call.host_user_id) }}">{{ call.host.name }}</a>
+        <p class="mt-0.5 truncate text-body-md text-muted">{{ call.host.email }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-flat">
+    <p class="eyebrow">Guest</p>
+    {% if call.guest %}
+    <div class="mt-3 flex items-center gap-3">
+      <span class="avatar-initials">{{ call.guest.initials }}</span>
+      <div class="min-w-0">
+        <a class="link-inline block truncate text-label-md"
+           href="{{ url_for('admin.user_detail', user_id=call.guest_user_id) }}">{{ call.guest.name }}</a>
+        <p class="mt-0.5 truncate text-body-md text-muted">{{ call.guest.email }}</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="mt-3 flex items-center gap-3">
+      <span class="avatar-initials text-muted">–</span>
+      <p class="text-body-md text-muted">Not joined</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card-flat mt-6" aria-labelledby="timeline-heading">
+  <h2 id="timeline-heading" class="text-title-md text-ink">Timeline</h2>
+  <dl class="detail-list mt-4">
+    <div class="detail-row">
+      <dt>Created</dt>
+      <dd>{{ call.created_at.strftime('%d %b %Y, %H:%M') }}</dd>
+    </div>
+    <div class="detail-row">
+      <dt>Started</dt>
+      <dd>{{ call.started_at.strftime('%d %b %Y, %H:%M') if call.started_at else 'Never started' }}</dd>
+    </div>
+    <div class="detail-row">
+      <dt>Ended</dt>
+      <dd>{{ call.ended_at.strftime('%d %b %Y, %H:%M') if call.ended_at else 'Not ended' }}</dd>
+    </div>
+    <div class="detail-row">
+      <dt>Invite expires</dt>
+      <dd>
+        {{ call.invite_expires_at.strftime('%d %b %Y, %H:%M') }}
+        {% if call.invite_expired %}<span class="status-badge status-danger ml-2">Expired</span>{% endif %}
+      </dd>
+    </div>
+    <div class="detail-row">
+      <dt>Room</dt>
+      <dd class="break-all font-mono text-body-md">{{ call.room_name }}</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="mt-14" aria-labelledby="transcript-heading">
+  <h2 id="transcript-heading" class="text-title-lg text-ink">Transcript</h2>
+  <p class="mt-1 text-body-md text-muted">Read-only. Captions are not editable from the admin console.</p>
+
+  {% if entries %}
+  <ol class="mt-6 divide-y divide-hairline overflow-hidden rounded-md border border-hairline">
+    {% for entry in entries %}
+    <li class="p-4 sm:p-5">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-label-md text-ink">{{ entry.speaker_name }}</span>
+        {{ entry_type(entry.entry_type) }}
+        <span class="text-body-md text-muted">{{ entry.occurred_at.strftime('%H:%M:%S') }}</span>
+      </div>
+      <p class="mt-2 text-title-sm font-normal text-ink">{{ entry.original_text }}</p>
+      {% if entry.translated_text %}
+      <p class="mt-2 border-l-2 border-hairline pl-3 text-body-md text-muted">{{ entry.translated_text }}</p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="card-soft mt-6">
+    <p class="text-body-md text-body">No transcript lines were captured for this call.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+Hello {{ name }},
+
+Verify your Suno Saathi email:
+{{ action_url }}
+
+This single-use link expires in 24 hours. If you did not create an account,
+you can ignore this email.

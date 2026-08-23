@@ -1,0 +1,41 @@
+{# A caption panel fragment. Params: on_dark, compact #}
+{% set on_dark = on_dark | default(false) %}
+{% set compact = compact | default(false) %}
+
+<div class="{% if on_dark %}mock-frame-dark{% else %}mock-frame{% endif %} {% if not compact %}p-5{% endif %}">
+  <div class="flex items-center justify-between gap-3 pb-4">
+    <span class="flex items-center gap-2">
+      <span class="relative flex h-2 w-2">
+        <span class="absolute inline-flex h-2 w-2 animate-pulse-dot rounded-full bg-success-border motion-reduce:animate-none"></span>
+      </span>
+      <span class="text-body-md {% if on_dark %}text-white/60{% else %}text-muted{% endif %}">Live captions</span>
+    </span>
+    <span class="{% if on_dark %}chip-on-dark{% else %}chip-soft{% endif %}">HI to EN</span>
+  </div>
+
+  <div class="space-y-4 {% if on_dark %}border-t border-white/10{% else %}border-t border-hairline{% endif %} pt-4">
+    <div>
+      <p class="text-body-md {% if on_dark %}text-white/50{% else %}text-muted{% endif %}">Priya</p>
+      <p class="mt-1 {% if compact %}text-title-sm{% else %}text-title-md{% endif %} {% if on_dark %}text-white{% else %}text-ink{% endif %}">
+        Namaste, aap mujhe sun sakte hain?
+      </p>
+      <p class="mt-1 text-body-md {% if on_dark %}text-white/55{% else %}text-body{% endif %}">
+        Hello, can you hear me?
+      </p>
+    </div>
+
+    <div>
+      <p class="text-body-md {% if on_dark %}text-white/50{% else %}text-muted{% endif %}">You</p>
+      <p class="mt-1 {% if compact %}text-title-sm{% else %}text-title-md{% endif %} {% if on_dark %}text-white{% else %}text-ink{% endif %}">
+        Yes, perfectly clear.
+      </p>
+    </div>
+
+    <div>
+      <p class="text-body-md {% if on_dark %}text-white/50{% else %}text-muted{% endif %}">Priya</p>
+      <p class="mt-1 {% if compact %}text-title-sm{% else %}text-title-md{% endif %} {% if on_dark %}text-white/60{% else %}text-muted{% endif %}">
+        Main type karke jawab de rahi hoon<span class="ml-0.5 inline-block animate-caret motion-reduce:animate-none">|</span>
+      </p>
+    </div>
+  </div>
+</div>

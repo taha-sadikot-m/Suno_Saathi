@@ -1,0 +1,21 @@
+{# Transcript fragment for marketing surfaces. Params: on_dark #}
+{% set on_dark = on_dark | default(false) %}
+<div class="{% if on_dark %}mock-frame-dark{% else %}mock-frame{% endif %} space-y-3">
+  {% set rows = [
+    ('14:28', 'Taha', 'speech', 'Hello Priya, can you hear me?'),
+    ('14:28', 'Priya', 'typed', 'Haan, captions clearly dikh rahe hain.'),
+    ('14:29', 'Taha', 'speech', 'Is the font size comfortable?')
+  ] %}
+  {% for time, who, kind, text in rows %}
+  <div class="flex gap-3 {% if not loop.first %}{% if on_dark %}border-t border-white/10{% else %}border-t border-hairline{% endif %} pt-3{% endif %}">
+    <span class="w-11 shrink-0 text-body-md {% if on_dark %}text-white/55{% else %}text-muted{% endif %}">{{ time }}</span>
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-body-md {% if on_dark %}text-white/60{% else %}text-muted{% endif %}">
+        <span class="font-medium {% if on_dark %}text-white{% else %}text-ink{% endif %}">{{ who }}</span>
+        <span class="{% if on_dark %}chip-on-dark{% else %}chip-soft{% endif %} py-0.5">{{ kind }}</span>
+      </p>
+      <p class="mt-1 text-body-md {% if on_dark %}text-white/80{% else %}text-body{% endif %}">{{ text }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin log in — Suno Saathi{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen flex-col items-center justify-center bg-surface-soft px-4 py-10">
+  <div class="w-full max-w-md">
+    <a href="{{ url_for('pages.landing') }}" class="inline-flex text-ink" aria-label="Suno Saathi home">
+      {% include "partials/logo.html" %}
+    </a>
+    <div class="card-flat mt-8">
+      {% include "partials/flash_messages.html" %}
+      <p class="eyebrow">Staff only</p>
+      <h1 class="mt-3 text-display-md text-ink">Admin console</h1>
+      <p class="mt-3 text-body-md text-body">
+        Sign in with the email and password set in the server environment.
+        This is not a product account.
+      </p>
+      <form class="mt-8 space-y-5" method="post" novalidate>
+        {{ form.csrf_token }}
+        <div>
+          <label class="field-label" for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="username"
+                 class="field-input" value="{{ form.email.data or '' }}" />
+          {% if form.email.errors %}<p class="mt-2 text-body-md text-error">{{ form.email.errors[0] }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="field-label" for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password"
+                 class="field-input" />
+          {% if form.password.errors %}<p class="mt-2 text-body-md text-error">{{ form.password.errors[0] }}</p>{% endif %}
+        </div>
+        <button type="submit" class="cta-primary w-full">Log in</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

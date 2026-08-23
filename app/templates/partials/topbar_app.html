@@ -1,0 +1,10 @@
+{% from "partials/icons.html" import icon %}
+<header class="flex h-16 items-center gap-3 border-b border-hairline bg-white px-4 lg:hidden">
+  <label for="nav-drawer" class="icon-button border-0" aria-label="Open menu">
+    {{ icon('menu') }}
+  </label>
+  <a href="{{ url_for('profile.dashboard') }}" class="text-ink" aria-label="Suno Saathi home">
+    {% include "partials/logo.html" %}
+  </a>
+  <span class="avatar-initials ml-auto h-9 w-9">{{ user.initials }}</span>
+</header>

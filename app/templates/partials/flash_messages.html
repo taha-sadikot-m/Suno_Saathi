@@ -1,0 +1,12 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="mb-8 space-y-3" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="{% if category == 'error' %}notice-error{% elif category == 'success' %}notice-success{% else %}notice{% endif %}"
+         role="{% if category == 'error' %}alert{% else %}status{% endif %}">
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}

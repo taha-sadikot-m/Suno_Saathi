@@ -1,0 +1,31 @@
+{# Tone selection for admin status pills, kept here so no page repeats the mapping. #}
+
+{% macro call_status(status) -%}
+{%- set tones = {
+  'waiting': 'status-pending',
+  'active': 'status-active',
+  'ended': 'status-neutral',
+  'cancelled': 'status-danger',
+} -%}
+<span class="status-badge {{ tones.get(status.value, 'status-neutral') }}">{{ status.value | title }}</span>
+{%- endmacro %}
+
+{% macro account_status(user) -%}
+{% if user.is_disabled %}
+<span class="status-badge status-danger">Disabled</span>
+{% else %}
+<span class="status-badge status-active">Active</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro yes_no(value, yes='Yes', no='No') -%}
+{% if value %}
+<span class="status-badge status-active">{{ yes }}</span>
+{% else %}
+<span class="status-badge status-neutral">{{ no }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro entry_type(value) -%}
+<span class="status-badge status-neutral">{{ value.value | title }}</span>
+{%- endmacro %}

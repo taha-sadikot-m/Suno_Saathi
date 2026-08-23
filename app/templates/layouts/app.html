@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="drawer lg:drawer-open">
+  <input id="nav-drawer" type="checkbox" class="drawer-toggle" />
+  <div class="drawer-content flex min-h-screen flex-col bg-white">
+    {% include "partials/topbar_app.html" %}
+    <main id="main" class="flex-1">
+      <div class="container-app">
+        {% include "partials/flash_messages.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+  <div class="drawer-side z-40">
+    <label for="nav-drawer" aria-label="Close menu" class="drawer-overlay"></label>
+    {% include "partials/sidebar.html" %}
+  </div>
+</div>
+{% endblock %}

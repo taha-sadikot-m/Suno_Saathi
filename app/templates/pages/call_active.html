@@ -1,0 +1,146 @@
+{% extends "layouts/call.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}In call — Suno Saathi{% endblock %}
+{% block shell_class %}min-h-screen lg:h-screen lg:overflow-hidden{% endblock %}
+{% block main_class %}lg:overflow-hidden{% endblock %}
+
+{% block content %}
+{# Presence rail ------------------------------------------------------- #}
+<div class="border-b border-white/10">
+  <div class="mx-auto flex w-full max-w-content flex-wrap items-center justify-between gap-4 px-6 py-5 lg:px-12">
+    <div class="flex flex-wrap items-center gap-5">
+      {% for person in participants %}
+      <div class="flex items-center gap-3">
+        <span class="relative">
+          <span class="avatar-initials-on-dark {% if person.speaking %}ring-2 ring-success-border ring-offset-2 ring-offset-surface-dark{% endif %}">
+            {{ person.initials }}
+          </span>
+        </span>
+        <div>
+          <p class="text-label-md text-white">{{ person.name }}</p>
+          <p class="flex items-center gap-2 text-body-md text-white/50">
+            {% if person.speaking %}
+              {% with on_dark = true, heights = [7, 13, 18, 10, 15] %}
+                {% include "partials/mock/waveform.html" %}
+              {% endwith %}
+              Speaking
+            {% else %}
+              <span class="h-1.5 w-1.5 rounded-full bg-white/40"></span> {{ person.language }} · connected
+            {% endif %}
+          </p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% set profile_icons = {'hearing': 'volume', 'hoh': 'ear', 'deaf': 'captions', 'nonspeaking': 'keyboard'} %}
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="chip-on-dark">{{ icon(profile_icons[profile], 'h-4 w-4') }} {{ profile_label }}</span>
+      <span class="hidden chip-on-dark lg:inline-flex">{{ profile_note }}</span>
+    </div>
+  </div>
+</div>
+
+{# Caption controls ---------------------------------------------------- #}
+<div class="border-b border-white/10">
+  <div class="mx-auto flex w-full max-w-content flex-wrap items-center justify-between gap-4 px-6 py-3 lg:px-12">
+    <div class="flex items-center gap-3">
+      <span class="text-body-md text-white/50">Caption size</span>
+      <div class="flex gap-1.5" role="group" aria-label="Caption size">
+        {% for value, label in [('small','S'),('medium','M'),('large','L'),('extra_large','XL')] %}
+        <button type="button" data-caption-size="{{ value }}"
+           class="flex h-9 w-9 items-center justify-center rounded-md border text-body-md
+                  {% if font == value %}border-white bg-white text-ink{% else %}border-white/15 bg-white/5 text-white/75 hover:bg-white/10{% endif %}"
+           {% if font == value %}aria-current="true"{% endif %}>
+          {{ label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="text-body-md text-white/50">Position</span>
+      <div class="flex gap-1.5" role="group" aria-label="Caption position">
+        {% for value, label in [('top','Top'),('bottom','Bottom')] %}
+        <button type="button" data-caption-position="{{ value }}"
+           class="flex h-9 items-center justify-center rounded-md border px-3 text-body-md
+                  {% if position == value %}border-white bg-white text-ink{% else %}border-white/15 bg-white/5 text-white/75 hover:bg-white/10{% endif %}"
+           {% if position == value %}aria-current="true"{% endif %}>
+          {{ label }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Stage --------------------------------------------------------------- #}
+<div class="flex min-h-0 flex-1 flex-col">
+  {# Extra bottom padding clears the sticky dock while the page scrolls on small screens. #}
+  <div class="mx-auto flex min-h-0 w-full max-w-content flex-1 flex-col px-6 pb-24 lg:px-12 lg:pb-0
+              {% if position == 'top' %}justify-start{% else %}justify-end{% endif %}">
+    <div id="caption-region" class="flex min-h-0 flex-col {% if not captions_prominent %}hidden{% endif %}">
+      {% include "partials/caption_stage.html" %}
+    </div>
+
+    {% if not captions_prominent %}
+    <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 py-16" data-audio-panel>
+      <span class="avatar-initials-on-dark h-20 w-20 text-title-lg">PS</span>
+      <p class="text-title-lg text-white">Priya Sharma</p>
+      {% with on_dark = true, heights = [10, 20, 30, 16, 26, 12, 22, 32, 14, 24] %}
+        {% include "partials/mock/waveform.html" %}
+      {% endwith %}
+      <p class="max-w-sm text-center text-body-md text-white/50">
+        Audio call in progress. Turn captions on any time from the bar below.
+      </p>
+    </div>
+    {% endif %}
+
+    {% if show_composer %}
+    <form data-tts-form class="mb-6 mt-6 shrink-0 rounded-lg border border-white/10 bg-white/5 p-4">
+      <label class="field-label text-white/70" for="typed-reply">Type your reply</label>
+      <textarea
+        id="typed-reply"
+        data-tts-input
+        rows="2"
+        required
+        maxlength="300"
+        placeholder="Type here, then press Enter"
+        class="w-full resize-none bg-transparent text-title-md text-white placeholder:text-white/55 focus:outline-none"
+      ></textarea>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+        <p class="text-body-md text-white/60">
+          Enter sends · Shift + Enter adds a line ·
+          <span data-tts-count>0</span>/300
+        </p>
+        <div class="flex items-center gap-3">
+          <p class="text-body-md text-white/60 sm:hidden" data-tts-status role="status"></p>
+          <button type="submit" class="cta-on-dark">
+            {{ icon('speaker-wave', 'h-4 w-4') }} Send and speak
+          </button>
+        </div>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% include "partials/call_dock.html" %}
+
+<script id="call-config" type="application/json">{{ {
+  "callId": call.id | string,
+  "livekitUrl": livekit_url,
+  "token": livekit_token,
+  "currentUserId": user.id | string,
+  "endUrl": url_for('calls.end', call_id=call.id),
+  "endedUrl": url_for('calls.ended', call_id=call.id),
+  "statusUrl": url_for('calls.status', call_id=call.id),
+  "csrfToken": csrf_token(),
+  "captionSize": font,
+  "captionPosition": position
+} | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/call.bundle.js') }}"></script>
+{% endblock %}

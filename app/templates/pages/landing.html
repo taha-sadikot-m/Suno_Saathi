@@ -1,0 +1,322 @@
+{% extends "layouts/marketing.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Suno Saathi — Accessible calls with live captions{% endblock %}
+
+{% block content %}
+{# Centered hero. The floating cues are deliberately four different shapes so the
+   composition reads as a scene rather than a row of repeated chips. #}
+<section class="hero-stage">
+  <div class="container-content">
+    <div class="hero-orbit">
+      <span class="hero-ring hero-ring-inner" aria-hidden="true"></span>
+      <span class="hero-ring hero-ring-outer" aria-hidden="true"></span>
+
+      <div class="hero-orb" aria-hidden="true">
+        {{ icon('captions', 'h-8 w-8') }}
+      </div>
+
+      <div class="hero-listen" aria-hidden="true">
+        <span class="hero-listen-bars">
+          {% for height in [8, 15, 22, 12, 18] %}
+          <span style="height: {{ height }}px; animation-delay: {{ loop.index0 * 110 }}ms"></span>
+          {% endfor %}
+        </span>
+        <span>Listening</span>
+      </div>
+
+      <div class="hero-swap" aria-hidden="true">
+        <p class="hero-swap-source">नमस्ते</p>
+        <span class="hero-swap-arrow">{{ icon('arrow-right', 'h-3.5 w-3.5') }}</span>
+        <p class="hero-swap-target">Hello</p>
+      </div>
+
+      <div class="hero-people" aria-hidden="true">
+        <span class="hero-people-stack">
+          <span class="hero-people-avatar">P</span>
+          <span class="hero-people-avatar">T</span>
+        </span>
+        <span class="hero-people-label">Two people, one call</span>
+      </div>
+
+      <div class="hero-copy">
+        <p class="eyebrow hero-reveal hero-reveal-1">Built for the accessibility community</p>
+        <h1 class="hero-title hero-reveal hero-reveal-2">
+          A call where every voice
+          <span class="hero-highlight">can be understood.</span>
+        </h1>
+        <p class="hero-intro hero-reveal hero-reveal-3">
+          Speak, read live captions, or type and let Suno Saathi speak for you.
+          Hindi and English move naturally in both directions.
+        </p>
+        <div class="hero-actions hero-reveal hero-reveal-4">
+          <a href="{{ url_for('auth.register') }}" class="cta-primary">
+            Create free account {{ icon('arrow-right', 'h-4 w-4') }}
+          </a>
+          <a href="#how-it-works" class="cta-secondary">See how it works</a>
+        </div>
+        <p class="hero-trust hero-reveal hero-reveal-4">
+          No card required <span aria-hidden="true">·</span> Works in your browser
+          <span aria-hidden="true">·</span> Private 1:1 calls
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# A thin dark bar: nothing else on the page uses this shape, so it closes the hero. #}
+<section class="fact-ticker">
+  <div class="container-content">
+    <div class="fact-ticker-row">
+      {% set facts = [
+        ('Under 500ms', 'Caption latency target'),
+        ('Hindi and English', 'Translated both ways'),
+        ('1:1 audio', 'Private, no video'),
+        ('Every call', 'Transcript saved')
+      ] %}
+      {% for figure, label in facts %}
+      <div class="fact-ticker-item">
+        <p class="fact-ticker-figure">{{ figure }}</p>
+        <p class="fact-ticker-label">{{ label }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# Scenario one, stacked editorial rather than another split card. #}
+<section id="accessibility" class="band">
+  <div class="container-content">
+    <div class="card-signature bg-signature-coral" data-reveal>
+      <div class="max-w-3xl">
+        <p class="eyebrow-on-dark">Scenario one</p>
+        <h2 class="mt-4 text-balance text-display-md text-white">
+          Live captions when hearing is hard.
+        </h2>
+        <p class="mt-5 text-title-md text-white/85">
+          One person speaks normally. The other reads every word as it lands, in
+          their own language, at the size they chose. No interpreter, no
+          text-only chat.
+        </p>
+      </div>
+
+      <div class="scenario-rule"></div>
+
+      <ul class="grid gap-x-12 gap-y-5 sm:grid-cols-2">
+        {% for point in [
+          'Captions build word by word, not sentence by sentence',
+          'Four caption sizes, top or bottom of the screen',
+          'Audio de-emphasised for deaf users, volume kept for hard of hearing',
+          'Each side loads its own profile, nothing to agree on first'
+        ] %}
+        <li class="flex items-start gap-3 text-body-md text-white/85">
+          <span class="scenario-tick">{{ icon('check', 'h-3.5 w-3.5') }}</span>
+          {{ point }}
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="scenario-rule"></div>
+
+      <div class="flex flex-wrap items-end justify-between gap-8">
+        <div class="w-full max-w-md">
+          {% with on_dark = true, compact = true %}
+            {% include "partials/mock/caption_stream.html" %}
+          {% endwith %}
+        </div>
+        <a href="{{ url_for('auth.register') }}" class="cta-on-dark">Set up my profile</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# How it works: three markers sitting on one dashed rail. #}
+<section id="how-it-works" class="container-content pb-section">
+  <div class="max-w-2xl">
+    <p class="eyebrow">How a call works</p>
+    <h2 class="mt-4 text-display-md text-ink">Three moving parts, none of them yours to manage.</h2>
+    <p class="mt-4 text-title-md text-body">
+      Share a link, both people join, and each side loads its own accessibility
+      profile. Nothing to toggle mid-conversation.
+    </p>
+  </div>
+
+  <ol class="process-rail" data-reveal>
+    <li class="process-step">
+      <span class="process-marker">01</span>
+      <h3 class="mt-5 text-title-md text-ink">Speech becomes text</h3>
+      <p class="mt-3 text-body-md text-body">
+        The microphone stream is transcribed as it arrives, so captions keep pace
+        with the speaker.
+      </p>
+      <div class="mock-frame mt-6 flex items-center justify-between">
+        <span class="flex items-center gap-3 text-body-md text-ink">
+          {{ icon('mic', 'h-5 w-5') }} Priya is speaking
+        </span>
+        {% include "partials/mock/waveform.html" %}
+      </div>
+    </li>
+
+    <li class="process-step">
+      <span class="process-marker">02</span>
+      <h3 class="mt-5 text-title-md text-ink">Text crosses languages</h3>
+      <p class="mt-3 text-body-md text-body">
+        If the two profiles differ, the transcript is translated before it
+        reaches the other screen.
+      </p>
+      <div class="mock-frame mt-6">
+        <p class="text-body-md text-muted">Detected: Hindi</p>
+        <p class="mt-1 text-title-sm text-ink">Kaise ho?</p>
+        <div class="mt-3 flex items-center gap-2 border-t border-hairline pt-3 text-body-md text-muted">
+          {{ icon('arrow-right', 'h-4 w-4') }} English
+        </div>
+        <p class="mt-1 text-title-sm text-ink">How are you?</p>
+      </div>
+    </li>
+
+    <li class="process-step">
+      <span class="process-marker">03</span>
+      <h3 class="mt-5 text-title-md text-ink">Typing becomes a voice</h3>
+      <p class="mt-3 text-body-md text-body">
+        A person who cannot speak types instead. The other participant hears a
+        natural voice in their own language.
+      </p>
+      <div class="mt-6">
+        {% include "partials/mock/composer.html" %}
+      </div>
+    </li>
+  </ol>
+</section>
+
+{# Scenario two: one bridge, not two matching cards. #}
+<section id="languages" class="container-content pb-section">
+  <div class="card-signature bg-signature-cream" data-reveal>
+    <div class="max-w-2xl">
+      <p class="eyebrow">Scenario two</p>
+      <h2 class="mt-4 text-display-md text-ink">Hindi and English, both directions.</h2>
+      <p class="mt-4 text-title-md text-body">
+        Speak Hindi and read English captions. Type in English and the other
+        person hears natural Hindi. One engine, two languages, no separate app.
+      </p>
+    </div>
+
+    <div class="lang-bridge">
+      <div class="lang-side lang-side-source">
+        <div class="flex items-center justify-between gap-3">
+          <span class="chip">{{ icon('mic', 'h-4 w-4') }} Speaks Hindi</span>
+          {% include "partials/mock/waveform.html" %}
+        </div>
+        <p class="mt-5 text-title-md text-ink">Kal milne ka plan theek hai?</p>
+        <p class="mt-2 text-body-md text-muted">Voice in, Hindi</p>
+      </div>
+
+      <span class="lang-bridge-badge" aria-hidden="true">
+        {{ icon('arrow-right', 'h-5 w-5') }}
+      </span>
+
+      <div class="lang-side lang-side-target">
+        <div class="flex items-center justify-between gap-3">
+          <span class="chip">{{ icon('captions', 'h-4 w-4') }} Reads English</span>
+          <span class="text-muted">{{ icon('globe', 'h-5 w-5') }}</span>
+        </div>
+        <p class="mt-5 text-title-md text-ink">Is tomorrow's plan alright?</p>
+        <p class="mt-2 text-body-md text-muted">Captions out, English</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Bento: one tall cell, one wide cell, two compact cells, one banner. #}
+<section class="container-content pb-section">
+  <div class="bento" data-reveal>
+    <article class="bento-cell bento-tall bg-signature-forest">
+      <h3 class="text-title-md text-white">Every call leaves a transcript</h3>
+      <p class="mt-3 max-w-sm text-body-md text-white/70">
+        Speech and typed messages together, with timestamps and speaker labels,
+        stored in your preferred language and ready to download.
+      </p>
+      <div class="mt-7">
+        {% with on_dark = true %}
+          {% include "partials/mock/transcript_rows.html" %}
+        {% endwith %}
+      </div>
+      <span class="bento-corner-icon text-white/25" aria-hidden="true">
+        {{ icon('transcript', 'h-6 w-6') }}
+      </span>
+    </article>
+
+    <article class="bento-cell bento-wide bg-signature-mint">
+      <div class="flex flex-wrap items-start justify-between gap-6">
+        <div class="min-w-0 max-w-sm">
+          <h3 class="text-title-md text-ink">Share a link, not an install</h3>
+          <p class="mt-3 text-body-md text-ink/75">
+            Send it through any messaging app you already use. Nothing to
+            download on either side.
+          </p>
+        </div>
+        <div class="w-full min-w-0 max-w-sm">
+          {% include "partials/mock/invite_widget.html" %}
+        </div>
+      </div>
+    </article>
+
+    <article class="bento-cell bg-signature-peach">
+      <h3 class="text-title-md text-ink">Captions at your size</h3>
+      <p class="mt-3 text-body-md text-ink/75">
+        Small to extra large, changeable during the call.
+      </p>
+      <div class="mt-6">
+        {% include "partials/mock/font_size_control.html" %}
+      </div>
+    </article>
+
+    <article class="bento-cell bg-signature-yellow">
+      <h3 class="text-title-md text-ink">Clear call state</h3>
+      <p class="mt-3 text-body-md text-ink/75">
+        Connected, muted, speaking, sent — always visible, never guessed.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <span class="chip"><span class="h-2 w-2 rounded-full bg-success"></span> Connected</span>
+        <span class="chip">{{ icon('mic-off', 'h-4 w-4') }} Muted</span>
+        <span class="chip">{{ icon('speaker-wave', 'h-4 w-4') }} Speaking</span>
+        <span class="chip">{{ icon('check', 'h-4 w-4') }} Sent</span>
+      </div>
+    </article>
+
+    <article class="bento-cell bento-banner bg-signature-mustard">
+      <p class="bento-figure" aria-hidden="true">1:1</p>
+      <div class="min-w-0 max-w-xl">
+        <h3 class="text-title-md text-ink">Audio only, on purpose</h3>
+        <p class="mt-3 text-body-md text-ink/75">
+          No video to manage, no group room to moderate. Two people, one
+          conversation, less to go wrong.
+        </p>
+      </div>
+      <div class="ml-auto hidden shrink-0 sm:block">
+        {% include "partials/mock/waveform.html" %}
+      </div>
+    </article>
+  </div>
+</section>
+
+{# One closing CTA instead of two stacked bands. #}
+<section class="container-content pb-section">
+  <div class="card-signature bg-surface-dark" data-reveal>
+    <div class="max-w-2xl">
+      <h2 class="text-balance text-display-md text-white">
+        Accessibility first, not accessibility later.
+      </h2>
+      <p class="mt-5 text-title-md text-white/80">
+        Deaf, hard-of-hearing, and non-speaking people are usually asked to adapt
+        to the tool. Here the tool reads the profile and adapts to the person.
+      </p>
+    </div>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="{{ url_for('auth.register') }}" class="cta-on-dark">Get started</a>
+      <a href="#how-it-works" class="cta-ghost-on-dark">See how calls work</a>
+    </div>
+    <p class="mt-7 text-body-md text-white/55">
+      Email, a four-step accessibility profile, then a shareable link.
+    </p>
+  </div>
+</section>
+{% endblock %}

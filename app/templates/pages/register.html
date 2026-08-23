@@ -1,0 +1,75 @@
+{% extends "layouts/auth.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Create an account — Suno Saathi{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Step 1 of 2</p>
+<h1 class="mt-4 text-display-md text-ink">Create your account</h1>
+<p class="mt-3 text-body-md text-body">
+  Email and password to start. Next you will set how you hear, speak, and read
+  captions.
+</p>
+
+<form class="mt-8 space-y-5" method="post" action="{{ url_for('auth.register') }}" novalidate>
+  {{ form.csrf_token }}
+  <div>
+    <label class="field-label" for="name">Full name</label>
+    <input id="name" name="name" type="text" required autocomplete="name" class="field-input"
+           value="{{ form.name.data or '' }}" placeholder="Priya Sharma"
+           {% if form.name.errors %}aria-invalid="true" aria-describedby="name-error"{% endif %} />
+    {% if form.name.errors %}<p id="name-error" class="mt-2 text-body-md text-error">{{ form.name.errors[0] }}</p>{% endif %}
+  </div>
+
+  <div>
+    <label class="field-label" for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" class="field-input"
+           value="{{ form.email.data or '' }}" placeholder="you@example.com"
+           {% if form.email.errors %}aria-invalid="true" aria-describedby="email-error"{% endif %} />
+    {% if form.email.errors %}<p id="email-error" class="mt-2 text-body-md text-error">{{ form.email.errors[0] }}</p>{% endif %}
+  </div>
+
+  <div>
+    <label class="field-label" for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="new-password" class="field-input"
+           aria-describedby="{% if form.password.errors %}password-error{% else %}password-hint{% endif %}" />
+    <p id="password-hint" class="field-hint">At least 8 characters.</p>
+    {% if form.password.errors %}<p id="password-error" class="mt-2 text-body-md text-error">{{ form.password.errors[0] }}</p>{% endif %}
+  </div>
+
+  <div>
+    <label class="field-label" for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" required autocomplete="new-password" class="field-input" />
+    {% if form.confirm.errors %}<p class="mt-2 text-body-md text-error">{{ form.confirm.errors[0] }}</p>{% endif %}
+  </div>
+
+  <button type="submit" class="cta-primary w-full">Create account</button>
+</form>
+
+<p class="mt-8 text-body-md text-body">
+  Already have an account?
+  <a class="link-inline" href="{{ url_for('auth.login') }}">Log in</a>
+</p>
+{% endblock %}
+
+{% block aside %}
+<p class="eyebrow-on-dark">What you set up next</p>
+<h2 class="mt-3 max-w-md text-balance text-title-lg text-white">
+  Four questions, then the call adapts to you.
+</h2>
+<ul class="mt-6 max-w-lg space-y-3">
+  {% for name, label, detail in [
+    ('ear', 'Hearing status', 'Decides how prominent captions are'),
+    ('mic', 'Speaking ability', 'Shows the type-to-speak field if needed'),
+    ('globe', 'Preferred language', 'Hindi or English, both directions'),
+    ('type', 'Caption size and position', 'Small through extra large')
+  ] %}
+  <li class="flex items-start gap-4 border-b border-white/10 pb-4 last:border-0">
+    <span class="mt-0.5 text-white/70">{{ icon(name) }}</span>
+    <div>
+      <p class="text-label-md text-white">{{ label }}</p>
+      <p class="mt-1 text-body-md text-white/60">{{ detail }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

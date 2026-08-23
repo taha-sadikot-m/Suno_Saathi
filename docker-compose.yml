@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_DB: suno_saathi
+      POSTGRES_USER: suno
+      POSTGRES_PASSWORD: suno
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U suno -d suno_saathi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:8.2-alpine
+    command: ["redis-server", "--save", "60", "1"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  livekit:
+    image: livekit/livekit-server:v1.13.5
+    command: ["--config", "/etc/livekit.yaml"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50100:50000-50100/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+
+  app:
+    build: .
+    command:
+      [
+        "sh",
+        "-c",
+        "python -m flask --app run.py db upgrade && gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 4 run:app",
+      ]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FLASK_ENV: production
+      DATABASE_URL: postgresql+psycopg://suno:suno@postgres:5432/suno_saathi
+      LIVEKIT_URL: ws://localhost:7880
+      LIVEKIT_API_KEY: devkey
+      LIVEKIT_API_SECRET: devsecret-change-me-at-least-32-characters
+      LIVEKIT_WEBHOOK_API_KEY: devkey
+      LIVEKIT_WEBHOOK_API_SECRET: devsecret-change-me-at-least-32-characters
+      INTERNAL_API_BASE_URL: http://app:5000
+      RATELIMIT_STORAGE_URI: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  agent:
+    build: .
+    command: ["python", "-m", "agent.worker", "start"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LIVEKIT_URL: ws://livekit:7880
+      LIVEKIT_API_KEY: devkey
+      LIVEKIT_API_SECRET: devsecret-change-me-at-least-32-characters
+      INTERNAL_API_BASE_URL: http://app:5000
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/google.json
+    depends_on:
+      app:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+    volumes:
+      - ${GOOGLE_APPLICATION_CREDENTIALS_HOST:-./secrets/google-service-account.json}:/run/secrets/google.json:ro
+
+volumes:
+  postgres_data:

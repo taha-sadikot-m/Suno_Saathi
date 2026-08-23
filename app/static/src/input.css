@@ -1,0 +1,664 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-info-border ring-offset-2 ring-offset-base-100;
+  }
+}
+
+/*
+  Composed from Tailwind utilities rather than DaisyUI's `btn` / `input`, whose
+  base declarations (14px, weight 600, 8px radius) override applied token
+  utilities and fight the type scale in Docs/DESIGN-airtable.md. DaisyUI is
+  still used directly in markup for structural components: drawer, steps,
+  radio, range, loading.
+*/
+@layer components {
+  /* Layout ------------------------------------------------------------- */
+  .container-content {
+    @apply mx-auto w-full max-w-content px-6 lg:px-12;
+  }
+
+  .container-app {
+    @apply mx-auto w-full max-w-app px-6 py-10 lg:px-12;
+  }
+
+  .band {
+    @apply py-section;
+  }
+
+  /* Landing hero ------------------------------------------------------- */
+  .hero-stage {
+    @apply relative overflow-hidden border-b border-hairline bg-white pb-16 pt-16 sm:pb-20 sm:pt-20 lg:pb-24 lg:pt-24;
+    background-image:
+      radial-gradient(circle at 16% 22%, rgb(168 216 196 / 0.22), transparent 24rem),
+      radial-gradient(circle at 84% 28%, rgb(252 171 121 / 0.18), transparent 22rem);
+  }
+
+  .hero-stage::before {
+    content: "";
+    @apply pointer-events-none absolute inset-0 opacity-50;
+    background-image: radial-gradient(rgb(24 29 38 / 0.12) 0.75px, transparent 0.75px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 82%);
+  }
+
+  .hero-orbit {
+    @apply relative mx-auto flex min-h-[26rem] max-w-6xl flex-col items-center justify-center xl:min-h-[34rem];
+  }
+
+  .hero-copy {
+    @apply relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center;
+  }
+
+  .hero-title {
+    @apply mt-5 max-w-3xl text-balance text-display-lg text-ink sm:text-display-xl;
+  }
+
+  .hero-highlight {
+    @apply relative isolate mt-1 inline-block;
+  }
+
+  .hero-highlight::after {
+    content: "";
+    @apply absolute -bottom-1 left-0 -z-10 h-3 w-full origin-left rounded-full bg-signature-yellow/65;
+    animation: hero-highlight 850ms 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hero-intro {
+    @apply mt-7 max-w-2xl text-balance text-title-md text-body;
+  }
+
+  .hero-actions {
+    @apply mt-9 flex flex-wrap items-center justify-center gap-3;
+  }
+
+  .hero-trust {
+    @apply mt-5 flex flex-wrap items-center justify-center gap-x-2 text-body-md text-muted;
+  }
+
+  /*
+    Four different shapes, four different drift paths. Rotation lives inside each
+    keyframe because an animated transform would otherwise drop a rotate utility.
+  */
+  .hero-ring {
+    @apply pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/[0.06] xl:block;
+  }
+
+  .hero-ring-inner {
+    @apply h-[27rem] w-[27rem];
+  }
+
+  .hero-ring-outer {
+    @apply h-[40rem] w-[40rem];
+  }
+
+  .hero-orb {
+    @apply pointer-events-none absolute left-[2%] top-[15%] hidden h-20 w-20 place-items-center rounded-full bg-signature-coral text-white shadow-[0_20px_44px_-20px_rgba(170,45,0,0.55)] xl:grid;
+    animation: hero-bob 4.6s ease-in-out infinite;
+  }
+
+  .hero-listen {
+    @apply pointer-events-none absolute right-[1%] top-[24%] hidden items-center gap-2.5 rounded-full border border-ink/10 bg-signature-mint py-2.5 pl-3 pr-4 text-body-md font-medium text-ink shadow-[0_16px_38px_-24px_rgba(22,29,38,0.4)] xl:inline-flex;
+    animation: hero-sway 6.4s ease-in-out infinite;
+  }
+
+  .hero-listen-bars {
+    @apply flex h-5 items-center gap-[3px];
+  }
+
+  .hero-listen-bars span {
+    @apply w-[3px] origin-center rounded-full bg-signature-forest/70;
+    animation: hero-wave 900ms ease-in-out infinite;
+  }
+
+  .hero-swap {
+    @apply pointer-events-none absolute bottom-[19%] left-[3%] hidden w-[8.5rem] flex-col gap-1 rounded-lg border border-hairline bg-white p-4 text-left shadow-[0_18px_44px_-24px_rgba(22,29,38,0.4)] xl:flex;
+    animation: hero-drift 7.2s ease-in-out infinite;
+  }
+
+  .hero-swap-source {
+    @apply text-title-sm font-normal text-ink;
+  }
+
+  .hero-swap-arrow {
+    @apply text-muted;
+  }
+
+  .hero-swap-target {
+    @apply text-body-md text-link;
+  }
+
+  .hero-people {
+    @apply pointer-events-none absolute bottom-[13%] right-[3%] hidden w-[9rem] flex-col items-center gap-2.5 rounded-lg border border-ink/10 bg-signature-cream px-4 py-4 text-center shadow-[0_18px_44px_-26px_rgba(22,29,38,0.4)] xl:flex;
+    animation: hero-tilt 5.8s ease-in-out infinite;
+  }
+
+  .hero-people-stack {
+    @apply flex items-center;
+  }
+
+  .hero-people-avatar {
+    @apply -ml-2 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-signature-cream bg-ink text-body-md font-medium text-white first:ml-0;
+  }
+
+  .hero-people-label {
+    @apply text-body-md font-medium leading-tight text-ink;
+  }
+
+  .hero-reveal {
+    animation: hero-reveal 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .hero-reveal-1 {
+    animation-delay: 80ms;
+  }
+
+  .hero-reveal-2 {
+    animation-delay: 180ms;
+  }
+
+  .hero-reveal-3 {
+    animation-delay: 300ms;
+  }
+
+  .hero-reveal-4 {
+    animation-delay: 420ms;
+  }
+
+  .hero-reveal-5 {
+    animation-delay: 560ms;
+  }
+
+  /* Landing sections --------------------------------------------------- */
+  .fact-ticker {
+    @apply bg-surface-dark;
+  }
+
+  .fact-ticker-row {
+    @apply grid divide-y divide-white/10 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4;
+  }
+
+  .fact-ticker-item {
+    @apply px-2 py-6 sm:[&:nth-child(even)]:border-l sm:[&:nth-child(even)]:border-white/10 sm:[&:nth-child(3)]:border-t sm:[&:nth-child(3)]:border-white/10 sm:[&:nth-child(4)]:border-t sm:[&:nth-child(4)]:border-white/10 lg:border-l lg:border-white/10 lg:px-6 lg:first:border-l-0 lg:[&:nth-child(3)]:border-t-0 lg:[&:nth-child(4)]:border-t-0;
+  }
+
+  .fact-ticker-figure {
+    @apply text-title-md text-white;
+  }
+
+  .fact-ticker-label {
+    @apply mt-1 text-body-md text-white/55;
+  }
+
+  .scenario-rule {
+    @apply my-9 border-t border-dashed border-white/25;
+  }
+
+  .scenario-tick {
+    @apply mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white;
+  }
+
+  .process-rail {
+    @apply relative mt-14 grid gap-12 lg:grid-cols-3 lg:gap-8;
+  }
+
+  /* The dashed rail sits at the vertical centre of the 48px markers. */
+  .process-rail::before {
+    content: "";
+    @apply pointer-events-none absolute left-6 right-6 top-6 hidden border-t border-dashed border-hairline lg:block;
+  }
+
+  .process-step {
+    @apply relative;
+  }
+
+  .process-marker {
+    @apply relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-full border border-hairline bg-white text-label-md text-ink;
+  }
+
+  .lang-bridge {
+    @apply mt-10 grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)];
+  }
+
+  .lang-side {
+    @apply min-w-0 rounded-md border-t-2 bg-white p-5;
+  }
+
+  .lang-side-source {
+    @apply border-t-signature-coral;
+  }
+
+  .lang-side-target {
+    @apply border-t-link;
+  }
+
+  .lang-bridge-badge {
+    @apply mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white;
+    animation: hero-bob 3.4s ease-in-out infinite;
+  }
+
+  .bento {
+    @apply grid gap-4 lg:grid-cols-3;
+  }
+
+  .bento-cell {
+    @apply relative min-w-0 overflow-hidden rounded-lg p-6 sm:p-7;
+  }
+
+  .bento-tall {
+    @apply lg:row-span-2;
+  }
+
+  .bento-wide {
+    @apply lg:col-span-2;
+  }
+
+  .bento-banner {
+    @apply flex flex-wrap items-center gap-6 lg:col-span-3;
+  }
+
+  .bento-figure {
+    @apply shrink-0 text-[52px] leading-none text-ink/25 sm:text-[64px];
+  }
+
+  .bento-corner-icon {
+    @apply absolute right-6 top-6;
+  }
+
+  .toolbar {
+    @apply flex flex-wrap items-center gap-3 rounded-md border border-hairline bg-surface-soft p-4;
+  }
+
+  .auth-shell {
+    @apply flex min-h-screen flex-col bg-surface-soft px-4 sm:px-6;
+  }
+
+  .auth-shell-header {
+    @apply mx-auto flex w-full max-w-6xl shrink-0 items-center py-5 sm:py-6;
+  }
+
+  .auth-shell-main {
+    @apply mx-auto flex w-full max-w-6xl flex-1 items-center py-2 sm:py-4;
+  }
+
+  .auth-card {
+    @apply grid w-full overflow-hidden rounded-xl border border-hairline bg-white shadow-[0_24px_70px_-32px_rgba(22,29,38,0.28)] lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)];
+  }
+
+  .auth-card-content {
+    @apply flex min-w-0 items-center px-6 py-8 sm:px-9 sm:py-10 lg:min-h-[36rem] lg:px-12;
+  }
+
+  .auth-card-preview {
+    @apply flex min-w-0 items-center overflow-hidden bg-surface-dark px-6 py-7 sm:px-9 sm:py-9 lg:min-h-[36rem] lg:px-12;
+  }
+
+  .auth-shell-footer {
+    @apply mx-auto w-full max-w-6xl shrink-0 py-5 text-center text-body-md text-muted sm:py-6;
+  }
+
+  /* Type --------------------------------------------------------------- */
+  .eyebrow {
+    @apply text-caption uppercase text-muted;
+  }
+
+  .eyebrow-on-dark {
+    @apply text-caption uppercase text-white/55;
+  }
+
+  /* Buttons ------------------------------------------------------------ */
+  .cta-primary {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-ink px-6 text-label-md text-white transition-colors hover:bg-ink-active active:bg-ink-active;
+  }
+
+  .cta-secondary {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-hairline bg-white px-6 text-label-md text-ink transition-colors hover:border-border-strong hover:bg-surface-soft active:bg-surface-strong;
+  }
+
+  .cta-on-dark {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-6 text-label-md text-ink transition-colors hover:bg-surface-strong active:bg-surface-strong;
+  }
+
+  .cta-ghost {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-label-md text-ink transition-colors hover:bg-surface-soft active:bg-surface-strong;
+  }
+
+  .cta-ghost-on-dark {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/15 bg-white/5 px-5 text-label-md text-white transition-colors hover:bg-white/10 active:bg-white/20;
+  }
+
+  .cta-danger {
+    @apply inline-flex h-12 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-signature-coral px-6 text-label-md text-white transition-colors hover:bg-[#8f2600] active:bg-[#8f2600];
+  }
+
+  .cta-small {
+    @apply inline-flex h-11 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border border-hairline bg-white px-4 text-body-md font-medium text-ink transition-colors hover:bg-surface-soft active:bg-surface-strong;
+  }
+
+  .cta-danger-quiet {
+    @apply inline-flex h-11 shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md border border-error/30 bg-white px-4 text-body-md font-medium text-error transition-colors hover:bg-error/[0.06] active:bg-error/[0.1];
+  }
+
+  .icon-button {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-hairline bg-white text-ink transition-colors hover:bg-surface-soft active:bg-surface-strong;
+  }
+
+  .icon-button-on-dark {
+    @apply inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:bg-white/10 active:bg-white/20;
+  }
+
+  .link-inline {
+    @apply text-link underline-offset-2 hover:underline active:text-link-active;
+  }
+
+  /* Forms -------------------------------------------------------------- */
+  .field-label {
+    @apply mb-2 block text-body-md font-medium text-ink;
+  }
+
+  .field-input {
+    @apply h-11 min-h-input w-full rounded-sm border border-hairline bg-white px-4 text-body-md text-ink transition-colors placeholder:text-muted/50 focus:border-info-border focus:outline-none;
+  }
+
+  .field-textarea {
+    @apply w-full rounded-sm border border-hairline bg-white px-4 py-3 text-body-md leading-relaxed text-ink transition-colors placeholder:text-muted/50 focus:border-info-border focus:outline-none;
+  }
+
+  .field-hint {
+    @apply mt-2 text-body-md text-muted;
+  }
+
+  .option-card {
+    @apply flex cursor-pointer items-start gap-3 rounded-md border border-hairline bg-white p-4 text-ink transition-colors hover:border-border-strong has-[:checked]:border-ink has-[:checked]:bg-surface-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info-border has-[:focus-visible]:ring-offset-2;
+  }
+
+  .option-card-compact {
+    @apply flex cursor-pointer items-center justify-center gap-2 rounded-md border border-hairline bg-white px-4 py-3 text-body-md text-ink transition-colors hover:border-border-strong has-[:checked]:border-ink has-[:checked]:bg-surface-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-info-border has-[:focus-visible]:ring-offset-2;
+  }
+
+  .onboarding-option {
+    @apply p-3.5;
+  }
+
+  .notice {
+    @apply flex min-w-0 items-start gap-3 break-words rounded-md border border-hairline bg-surface-soft p-4 text-body-md text-body;
+  }
+
+  .notice-error {
+    @apply flex min-w-0 items-start gap-3 break-words rounded-md border border-[#b42318]/25 bg-[#b42318]/[0.06] p-4 text-body-md text-[#b42318];
+  }
+
+  .notice-success {
+    @apply flex min-w-0 items-start gap-3 break-words rounded-md border border-success-border/40 bg-success/[0.06] p-4 text-body-md text-success;
+  }
+
+  /* Surfaces ----------------------------------------------------------- */
+  .card-flat {
+    @apply rounded-md border border-hairline bg-white p-6;
+  }
+
+  .card-soft {
+    @apply rounded-md bg-surface-soft p-6;
+  }
+
+  .card-signature {
+    @apply rounded-lg p-8 sm:p-12;
+  }
+
+  .stat-tile {
+    @apply rounded-md bg-surface-soft p-6;
+  }
+
+  .detail-list {
+    @apply divide-y divide-hairline;
+  }
+
+  .detail-row {
+    @apply flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0;
+  }
+
+  .detail-row dt {
+    @apply text-body-md text-muted;
+  }
+
+  .detail-row dd {
+    @apply text-label-md text-ink;
+  }
+
+  .mock-frame {
+    @apply rounded-md border border-hairline bg-white p-4;
+  }
+
+  .mock-frame-dark {
+    @apply rounded-md border border-white/10 bg-white/[0.04] p-4;
+  }
+
+  .onboarding-room {
+    @apply overflow-hidden rounded-lg border border-white/10 bg-[#10151d] shadow-[0_20px_48px_-28px_rgba(0,0,0,0.75)];
+  }
+
+  .preview-control {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-body-md text-white/65;
+  }
+
+  /* Fragments ---------------------------------------------------------- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-hairline bg-white px-2.5 py-1 text-body-md text-ink;
+  }
+
+  .chip-soft {
+    @apply inline-flex items-center gap-1.5 rounded-md bg-surface-soft px-2.5 py-1 text-body-md text-body;
+  }
+
+  .chip-on-dark {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-body-md text-white/80;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-body-md font-medium;
+  }
+
+  .status-active {
+    @apply bg-success/[0.08] text-success;
+  }
+
+  /* Mustard on white fails contrast at body size, so the text stays ink. */
+  .status-pending {
+    @apply bg-warning/[0.14] text-ink;
+  }
+
+  .status-danger {
+    @apply bg-error/[0.08] text-error;
+  }
+
+  /* surface-strong, not surface-soft: the badge must stay visible on a hovered row. */
+  .status-neutral {
+    @apply bg-surface-strong text-body;
+  }
+
+  .avatar-initials {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-strong text-body-md font-medium text-ink;
+  }
+
+  .avatar-initials-on-dark {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-body-md font-medium text-white;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-3 rounded-md px-3 py-2.5 text-body-md text-body transition-colors hover:bg-surface-soft hover:text-ink;
+  }
+
+  .nav-item-active {
+    @apply bg-surface-soft font-medium text-ink;
+  }
+
+  /*
+    Reduced-motion handling lives in the markup beside `animate-wave`: a
+    component-layer override cannot beat a utility-layer animation class.
+  */
+  .wave-bar {
+    @apply w-[3px] origin-center rounded-full;
+  }
+
+  .data-table {
+    @apply w-full text-left text-body-md;
+  }
+
+  .data-table th {
+    @apply border-b border-hairline bg-surface-soft px-4 py-3 font-medium text-muted;
+  }
+
+  .data-table td {
+    @apply border-b border-hairline px-4 py-4 align-middle text-ink;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-surface-soft;
+  }
+
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-highlight {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+@keyframes hero-sway {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-12px, -7px);
+  }
+}
+
+@keyframes hero-drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-1.5deg);
+  }
+}
+
+@keyframes hero-tilt {
+  0%,
+  100% {
+    transform: translateY(0) rotate(4deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(-1deg);
+  }
+}
+
+@keyframes hero-wave {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/*
+  Scroll reveal defaults to the visible state. The hidden state only applies once
+  app.js sets data-reveal-ready, so the page stays readable without JavaScript
+  and when reduced motion is requested.
+*/
+[data-reveal-ready] [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 620ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-reveal-ready] [data-reveal].is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal-ready] [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-reveal,
+  .hero-highlight::after,
+  .hero-orb,
+  .hero-listen,
+  .hero-listen-bars span,
+  .hero-swap,
+  .hero-people,
+  .lang-bridge-badge {
+    animation: none !important;
+  }
+
+  .hero-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-swap {
+    transform: rotate(-6deg);
+  }
+
+  .hero-people {
+    transform: rotate(4deg);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 760px) {
+  .auth-shell-header,
+  .auth-shell-footer {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .auth-card-content,
+  .auth-card-preview {
+    min-height: 32rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}

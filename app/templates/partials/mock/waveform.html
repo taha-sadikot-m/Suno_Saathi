@@ -1,0 +1,12 @@
+{# Params: on_dark, active, heights #}
+{% set on_dark = on_dark | default(false) %}
+{% set active = active | default(true) %}
+{% set heights = heights | default([9, 17, 24, 13, 21, 8, 15, 23, 11, 18]) %}
+<span class="flex h-6 items-center gap-[3px]" aria-hidden="true">
+  {% for h in heights %}
+  <span
+    class="wave-bar {% if active %}animate-wave motion-reduce:animate-none{% endif %} {% if on_dark %}bg-white/70{% else %}bg-ink/70{% endif %}"
+    style="height: {{ h }}px; animation-delay: {{ loop.index0 * 85 }}ms"
+  ></span>
+  {% endfor %}
+</span>

@@ -1,0 +1,88 @@
+{% extends "layouts/call.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{% if role == 'host' %}Waiting for guest{% else %}Join call{% endif %} — Suno Saathi{% endblock %}
+
+{% block content %}
+<div class="mx-auto flex w-full max-w-content flex-1 items-center px-6 py-16 lg:px-12">
+  {% if role == 'host' %}
+  <div class="grid w-full gap-12 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
+    <div>
+      <p class="eyebrow-on-dark">Call created</p>
+      <h1 class="mt-4 text-balance text-display-md text-white">
+        Waiting for the other person to join.
+      </h1>
+      <p class="mt-5 max-w-lg text-title-md text-white/70">
+        Send the link below. They sign in with their own account, and the call
+        starts the moment they arrive.
+      </p>
+
+      <div class="mt-8 flex items-center gap-3">
+        <span class="flex items-center gap-2 text-body-md text-white/60">
+          <span class="h-2 w-2 animate-pulse-dot rounded-full bg-signature-yellow motion-reduce:animate-none"></span>
+          Room open · you are connected
+        </span>
+      </div>
+
+      <div class="mt-10 flex flex-wrap gap-3" data-waiting-room
+           data-status-url="{{ url_for('calls.status', call_id=call.id) }}">
+        <span class="cta-ghost-on-dark" data-waiting-label>Waiting securely…</span>
+        <form method="post" action="{{ url_for('calls.cancel', call_id=call.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="cta-ghost-on-dark">Cancel call</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-white/10 bg-white/5 p-6 sm:p-8">
+      <p class="eyebrow-on-dark">Shareable link</p>
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row">
+        <label class="sr-only" for="invite-link">Call invite link</label>
+        <input id="invite-link" readonly value="{{ invite_url or 'Invite link hidden after refresh — create a new call if needed.' }}"
+               class="h-12 min-w-0 flex-1 rounded-sm border border-white/15 bg-surface-dark px-4 text-body-md text-white" />
+        <button type="button" class="cta-on-dark" data-copy-target="#invite-link">
+          {{ icon('copy', 'h-4 w-4') }} <span data-copy-label>Copy</span>
+        </button>
+      </div>
+
+      <ul class="mt-8 space-y-4 border-t border-white/10 pt-6">
+        {% for ico, text in [
+          ('user', 'The other person needs a Suno Saathi account'),
+          ('shield', 'The link works for this call only'),
+          ('transcript', 'A transcript is saved when the call ends')
+        ] %}
+        <li class="flex items-start gap-3 text-body-md text-white/70">
+          <span class="mt-0.5 shrink-0 text-white/50">{{ icon(ico, 'h-4 w-4') }}</span>
+          {{ text }}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="mx-auto max-w-lg text-center">
+    <span class="avatar-initials-on-dark mx-auto h-20 w-20 text-title-lg">{{ call.host.initials }}</span>
+    <h1 class="mt-8 text-display-md text-white">{{ call.host.name }} is waiting</h1>
+    <p class="mt-4 text-title-md text-white/70">
+      Audio only, one to one. Your accessibility profile loads automatically when
+      you join.
+    </p>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-2">
+      <span class="chip-on-dark">{{ icon('mic', 'h-4 w-4') }} Microphone required</span>
+      <span class="chip-on-dark">{{ icon('globe', 'h-4 w-4') }} {{ user.preferred_language.value | upper }} profile</span>
+    </div>
+
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="cta-on-dark">
+          Join call {{ icon('arrow-right', 'h-4 w-4') }}
+        </button>
+      </form>
+      <a href="{{ url_for('profile.dashboard') }}" class="cta-ghost-on-dark">Not now</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

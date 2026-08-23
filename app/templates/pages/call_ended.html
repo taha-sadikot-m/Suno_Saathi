@@ -1,0 +1,48 @@
+{% extends "layouts/call.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Call ended — Suno Saathi{% endblock %}
+
+{% block content %}
+<div class="mx-auto flex w-full max-w-content flex-1 items-center px-6 py-16 lg:px-12">
+  <div class="mx-auto w-full max-w-2xl">
+    <p class="eyebrow-on-dark">Call ended</p>
+    <h1 class="mt-4 text-display-md text-white">
+      {{ call.duration }} with {{ call.guest_name }}
+    </h1>
+    <p class="mt-4 text-title-md text-white/70">
+      The transcript is saved in your preferred language and ready to read or
+      download.
+    </p>
+
+    <div class="mt-10 grid gap-4 sm:grid-cols-3">
+      {% for label, value in [
+        ('Started', call.started_at),
+        ('Ended', call.ended_at),
+        ('Messages', call.message_count)
+      ] %}
+      <div class="rounded-md border border-white/10 bg-white/5 p-5">
+        <p class="text-body-md text-white/50">{{ label }}</p>
+        <p class="mt-2 text-title-md text-white">{{ value }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="mt-8 flex items-center gap-4 rounded-md border border-white/10 bg-white/5 p-5">
+      <span class="avatar-initials-on-dark">{{ call.guest_initials }}</span>
+      <div class="min-w-0 flex-1">
+        <p class="text-label-md text-white">{{ call.guest_name }}</p>
+        <p class="mt-1 text-body-md text-white/50">{{ call.language_pair }} · audio and typed messages</p>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      {% if call.transcript_id %}
+      <a href="{{ url_for('transcripts.view', transcript_id=call.transcript_id) }}" class="cta-on-dark">
+        {{ icon('transcript', 'h-4 w-4') }} View transcript
+      </a>
+      {% endif %}
+      <a href="{{ url_for('profile.dashboard') }}" class="cta-ghost-on-dark">Back to dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

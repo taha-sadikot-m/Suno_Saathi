@@ -1,0 +1,46 @@
+{% from "partials/icons.html" import icon %}
+<div class="flex min-h-full w-sidebar flex-col border-r border-hairline bg-white">
+  <div class="flex h-16 items-center px-4">
+    <a href="{{ url_for('admin.overview') }}" class="text-ink" aria-label="Suno Saathi admin">
+      {% include "partials/logo.html" %}
+    </a>
+  </div>
+  <p class="px-4 pb-4 text-body-md text-muted">Admin console</p>
+
+  <nav class="flex-1 px-2" aria-label="Admin">
+    <ul class="space-y-1">
+      <li>
+        <a href="{{ url_for('admin.overview') }}"
+           class="nav-item {% if active_nav == 'overview' %}nav-item-active{% endif %}"
+           {% if active_nav == 'overview' %}aria-current="page"{% endif %}>
+          {{ icon('grid') }} Overview
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin.users') }}"
+           class="nav-item {% if active_nav == 'users' %}nav-item-active{% endif %}"
+           {% if active_nav == 'users' %}aria-current="page"{% endif %}>
+          {{ icon('user') }} Users
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('admin.calls') }}"
+           class="nav-item {% if active_nav == 'calls' %}nav-item-active{% endif %}"
+           {% if active_nav == 'calls' %}aria-current="page"{% endif %}>
+          {{ icon('phone') }} Calls
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="border-t border-hairline p-4">
+    <p class="truncate text-body-md font-medium text-ink">{{ admin_email }}</p>
+    <p class="mt-1 text-body-md text-muted">Staff access from env credentials</p>
+    <form method="post" action="{{ url_for('admin.logout') }}" class="mt-4">
+      {{ action_form.csrf_token }}
+      <button type="submit" class="cta-secondary w-full">
+        {{ icon('logout', 'h-4 w-4') }} Log out
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+{#
+  Brand mark: a caption frame whose two lines double as a sound wave.
+  Inherits currentColor so it works on canvas and on dark surfaces.
+  Params: size (tailwind h/w classes), wordmark (bool)
+#}
+{% set size = size | default('h-7 w-7') %}
+<span class="inline-flex items-center gap-2.5">
+  <svg class="{{ size }}" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <rect x="2.5" y="3.5" width="23" height="17" rx="4" stroke="currentColor" stroke-width="1.8" />
+    <path d="M8 21.5v4.2l4.6-4.2H8Z" fill="currentColor" />
+    <path d="M7.6 9.6h12.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M7.6 14.4h7.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+  </svg>
+  {% if wordmark | default(true) %}
+  <span class="text-label-md tracking-tight">Suno Saathi</span>
+  {% endif %}
+</span>

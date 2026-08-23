@@ -1,0 +1,22 @@
+{% extends "layouts/marketing.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Page not found — Suno Saathi{% endblock %}
+
+{% block content %}
+<section class="band">
+  <div class="container-content max-w-2xl">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="mt-4 text-display-md text-ink">This page is not here</h1>
+    <p class="mt-4 text-title-md text-body">
+      The address may be mistyped, or a call link has expired. Call links stop
+      working once the call has ended.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="{{ url_for('pages.landing') }}" class="cta-primary">
+        Go to home {{ icon('arrow-right', 'h-4 w-4') }}
+      </a>
+      <a href="{{ url_for('profile.dashboard') }}" class="cta-secondary">Open dashboard</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% from "partials/icons.html" import icon %}
+<div class="flex min-h-full w-sidebar flex-col border-r border-hairline bg-white">
+  <div class="flex h-16 items-center px-4">
+    <a href="{{ url_for('profile.dashboard') }}" class="text-ink" aria-label="Suno Saathi home">
+      {% include "partials/logo.html" %}
+    </a>
+  </div>
+
+  <form method="post" action="{{ url_for('calls.create_call') }}" class="px-4 pb-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button type="submit" class="cta-primary w-full">
+      {{ icon('plus', 'h-4 w-4') }}
+      Create a call
+    </button>
+  </form>
+
+  <nav class="flex-1 px-2" aria-label="Sections">
+    <ul class="space-y-1">
+      <li>
+        <a href="{{ url_for('profile.dashboard') }}"
+           class="nav-item {% if active_nav == 'dashboard' %}nav-item-active{% endif %}"
+           {% if active_nav == 'dashboard' %}aria-current="page"{% endif %}>
+          {{ icon('grid') }} Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('profile.dashboard') }}#history-heading"
+           class="nav-item {% if active_nav == 'transcripts' %}nav-item-active{% endif %}"
+           {% if active_nav == 'transcripts' %}aria-current="page"{% endif %}>
+          {{ icon('transcript') }} Transcripts
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('profile.settings') }}"
+           class="nav-item {% if active_nav == 'settings' %}nav-item-active{% endif %}"
+           {% if active_nav == 'settings' %}aria-current="page"{% endif %}>
+          {{ icon('settings') }} Settings
+        </a>
+      </li>
+    </ul>
+
+  </nav>
+
+  <div class="border-t border-hairline p-4">
+    <div class="flex items-center gap-3">
+      <span class="avatar-initials">{{ user.initials }}</span>
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-body-md font-medium text-ink">{{ user.name }}</p>
+        <p class="truncate text-body-md text-muted">{{ user.email }}</p>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="icon-button border-0" aria-label="Log out">
+          {{ icon('logout') }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

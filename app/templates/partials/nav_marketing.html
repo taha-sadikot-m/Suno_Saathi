@@ -1,0 +1,24 @@
+{% from "partials/icons.html" import icon %}
+<header class="sticky top-0 z-20 border-b border-hairline bg-white/95 backdrop-blur">
+  <div class="container-content flex h-16 items-center justify-between gap-6">
+    <div class="flex items-center gap-3">
+      <label for="nav-drawer" class="icon-button border-0 lg:hidden" aria-label="Open menu">
+        {{ icon('menu') }}
+      </label>
+      <a href="{{ url_for('pages.landing') }}" class="text-ink" aria-label="Suno Saathi home">
+        {% include "partials/logo.html" %}
+      </a>
+    </div>
+
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
+      <a href="#how-it-works" class="text-body-md text-body hover:text-ink">How it works</a>
+      <a href="#accessibility" class="text-body-md text-body hover:text-ink">Accessibility</a>
+      <a href="#languages" class="text-body-md text-body hover:text-ink">Languages</a>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a href="{{ url_for('auth.login') }}" class="hidden text-body-md text-ink sm:inline">Log in</a>
+      <a href="{{ url_for('auth.register') }}" class="cta-primary">Sign up</a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,40 @@
+{% from "partials/icons.html" import icon %}
+{#
+  The dominant surface of an active call. Lines from the other participant are
+  shown at the user's chosen caption size; the user's own lines are smaller and
+  dimmer, since they already know what they said.
+#}
+<section
+  data-caption-stage
+  aria-live="polite"
+  aria-label="Live captions"
+  class="flex min-h-0 flex-col gap-7 overflow-y-auto py-4 {% if not captions_prominent %}max-h-64{% endif %}"
+>
+  {% for line in captions %}
+    {% if line.own %}
+    <article class="border-l-2 border-white/15 pl-4">
+      <p class="text-body-md text-white/55">You · {{ line.time }}</p>
+      <p class="mt-1 text-title-md text-white/70">{{ line.text }}</p>
+    </article>
+    {% else %}
+    <article>
+      <p class="flex flex-wrap items-center gap-2 text-body-md text-white/50">
+        <span>{{ line.speaker }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ line.time }}</span>
+        {% if line.kind == 'typed' %}
+        <span class="chip-on-dark py-0.5">{{ icon('keyboard', 'h-3.5 w-3.5') }} typed</span>
+        {% endif %}
+      </p>
+
+      <p class="mt-2 {{ caption_size_class }} {% if line.interim %}text-white/60{% else %}text-white{% endif %}">
+        {{ line.translated or line.text }}{% if line.interim %}<span class="ml-1 inline-block animate-caret motion-reduce:animate-none">|</span>{% endif %}
+      </p>
+
+      {% if line.translated %}
+      <p class="mt-2 text-body-md text-white/55">{{ line.text }}</p>
+      {% endif %}
+    </article>
+    {% endif %}
+  {% endfor %}
+</section>

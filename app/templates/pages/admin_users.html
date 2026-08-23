@@ -1,0 +1,82 @@
+{% extends "layouts/admin.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/admin_badges.html" import account_status, yes_no %}
+{% block title %}Users — Admin — Suno Saathi{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Admin</p>
+<h1 class="mt-3 text-display-md text-ink">Users</h1>
+<p class="mt-3 max-w-2xl text-body-md text-body">
+  Search by name or email. Open a person to review their calls or disable their account.
+</p>
+
+<form class="toolbar mt-8" method="get" role="search">
+  <div class="relative min-w-[15rem] flex-1">
+    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+      {{ icon('search', 'h-4 w-4') }}
+    </span>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search name or email"
+           aria-label="Search users" class="field-input pl-10" />
+  </div>
+  <select name="status" class="field-input w-auto" aria-label="Filter by status">
+    {% for value, label in [('all','All accounts'),('verified','Verified'),('unverified','Unverified'),('onboarded','Onboarded'),('disabled','Disabled')] %}
+    <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="cta-small">Apply</button>
+  {% if q or status != 'all' %}
+  <a href="{{ url_for('admin.users') }}" class="link-inline text-body-md">Clear</a>
+  {% endif %}
+</form>
+
+<p class="mt-6 text-body-md text-muted" aria-live="polite">
+  {{ total }} {{ 'person' if total == 1 else 'people' }}{% if q %} matching “{{ q }}”{% endif %}
+</p>
+
+{% if users %}
+<div class="mt-4 overflow-x-auto rounded-md border border-hairline">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Person</th>
+        <th scope="col">Verified</th>
+        <th scope="col">Onboarded</th>
+        <th scope="col">Status</th>
+        <th scope="col">Joined</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>
+          <div class="flex items-center gap-3">
+            <span class="avatar-initials h-9 w-9">{{ user.initials }}</span>
+            <div class="min-w-0">
+              <a class="link-inline block truncate text-label-md"
+                 href="{{ url_for('admin.user_detail', user_id=user.id) }}">{{ user.name }}</a>
+              <p class="mt-0.5 truncate text-body-md text-muted">{{ user.email }}</p>
+            </div>
+          </div>
+        </td>
+        <td>{{ yes_no(user.is_verified) }}</td>
+        <td>{{ yes_no(user.onboarding_completed) }}</td>
+        <td>{{ account_status(user) }}</td>
+        <td class="whitespace-nowrap text-muted">{{ user.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "partials/admin_pagination.html" %}
+{% else %}
+<div class="card-soft mt-4">
+  <h2 class="text-title-md text-ink">No users match that filter</h2>
+  <p class="mt-2 text-body-md text-body">
+    Try a shorter search term, or widen the status filter.
+  </p>
+  {% if q or status != 'all' %}
+  <a href="{{ url_for('admin.users') }}" class="cta-small mt-4">Clear filters</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

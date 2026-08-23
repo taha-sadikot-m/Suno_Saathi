@@ -1,0 +1,44 @@
+<footer class="border-t border-hairline bg-white">
+  <div class="container-content grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="lg:col-span-2">
+      <span class="text-ink">{% include "partials/logo.html" %}</span>
+      <p class="mt-4 max-w-xs text-body-md text-body">
+        Accessible conversation for people who hear, speak, or type differently.
+      </p>
+    </div>
+
+    <div>
+      <p class="eyebrow mb-4">Product</p>
+      <ul class="space-y-2.5 text-body-md">
+        <li><a class="text-body hover:text-ink" href="{{ url_for('auth.register') }}">Sign up</a></li>
+        <li><a class="text-body hover:text-ink" href="{{ url_for('auth.login') }}">Log in</a></li>
+        <li><a class="text-body hover:text-ink" href="#how-it-works">How it works</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow mb-4">Accessibility</p>
+      <ul class="space-y-2.5 text-body-md text-body">
+        <li>Live captions</li>
+        <li>Type to speak</li>
+        <li>WCAG 2.1 AA</li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow mb-4">Company</p>
+      <ul class="space-y-2.5 text-body-md text-body">
+        <li>Privacy</li>
+        <li>Terms</li>
+        <li>Contact</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-hairline">
+    <div class="container-content flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-body-md text-muted">Suno Saathi — MVP preview</p>
+      <p class="text-body-md text-muted">Hindi and English · Audio only · 1:1</p>
+    </div>
+  </div>
+</footer>

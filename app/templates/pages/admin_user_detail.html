@@ -1,0 +1,180 @@
+{% extends "layouts/admin.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/admin_badges.html" import account_status, call_status, yes_no %}
+{% block title %}{{ account.name }} — Admin — Suno Saathi{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('admin.users') }}" class="link-inline inline-flex items-center gap-1.5 text-body-md">
+  {{ icon('arrow-left', 'h-4 w-4') }} Back to users
+</a>
+
+<div class="mt-6 flex flex-wrap items-start gap-4">
+  <span class="avatar-initials h-14 w-14 text-title-sm">{{ account.initials }}</span>
+  <div class="min-w-0 flex-1">
+    <h1 class="text-display-md text-ink">{{ account.name }}</h1>
+    <a href="mailto:{{ account.email }}" class="link-inline mt-2 inline-flex items-center gap-1.5 break-all text-body-md">
+      {{ icon('mail', 'h-4 w-4') }} {{ account.email }}
+    </a>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {{ account_status(account) }}
+      {{ yes_no(account.is_verified, 'Verified', 'Unverified') }}
+      {{ yes_no(account.onboarding_completed, 'Onboarded', 'Onboarding pending') }}
+    </div>
+  </div>
+</div>
+
+<div class="mt-10 grid gap-6 lg:grid-cols-2">
+  <section class="card-flat" aria-labelledby="account-heading">
+    <h2 id="account-heading" class="text-title-md text-ink">Account</h2>
+    <dl class="detail-list mt-4">
+      <div class="detail-row">
+        <dt>Joined</dt>
+        <dd>{{ account.created_at.strftime('%d %b %Y, %H:%M') }}</dd>
+      </div>
+      <div class="detail-row">
+        <dt>Email verified</dt>
+        <dd>{{ account.email_verified_at.strftime('%d %b %Y, %H:%M') if account.email_verified_at else 'Not verified' }}</dd>
+      </div>
+      <div class="detail-row">
+        <dt>Disabled</dt>
+        <dd>{{ account.disabled_at.strftime('%d %b %Y, %H:%M') if account.disabled_at else 'No' }}</dd>
+      </div>
+      <div class="detail-row">
+        <dt>Calls</dt>
+        <dd>{{ calls | length }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card-flat" aria-labelledby="profile-heading">
+    <h2 id="profile-heading" class="text-title-md text-ink">Call profile</h2>
+    {% if account.onboarding_completed %}
+    <dl class="detail-list mt-4">
+      <div class="detail-row">
+        <dt>Hearing</dt>
+        <dd>{{ enum_label(account.hearing_status) }}</dd>
+      </div>
+      <div class="detail-row">
+        <dt>Speaking</dt>
+        <dd>{{ enum_label(account.speaking_ability) }}</dd>
+      </div>
+      <div class="detail-row">
+        <dt>Language</dt>
+        <dd>{{ enum_label(account.preferred_language) }}</dd>
+      </div>
+      <div class="detail-row">
+        <dt>Captions</dt>
+        <dd>{{ enum_label(account.caption_font_size) }}, {{ enum_label(account.caption_position) }}</dd>
+      </div>
+    </dl>
+    {% else %}
+    <p class="mt-4 text-body-md text-muted">
+      This person has not finished onboarding, so no call profile exists yet.
+    </p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="mt-14" aria-labelledby="calls-heading">
+  <h2 id="calls-heading" class="text-title-lg text-ink">Calls</h2>
+  <p class="mt-1 text-body-md text-muted">Every call this person hosted or joined.</p>
+  {% if calls %}
+  <div class="mt-6 overflow-x-auto rounded-md border border-hairline">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">Other person</th>
+          <th scope="col">Role</th>
+          <th scope="col">Status</th>
+          <th scope="col">Duration</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for call in calls %}
+        {% set other = call.guest if call.host_user_id == account.id else call.host %}
+        <tr>
+          <td>
+            <a class="link-inline" href="{{ url_for('admin.call_detail', call_id=call.id) }}">
+              {{ call.created_at.strftime('%d %b %Y, %H:%M') }}
+            </a>
+          </td>
+          <td>{{ other.name if other else 'Nobody joined' }}</td>
+          <td>{{ 'Host' if call.host_user_id == account.id else 'Guest' }}</td>
+          <td>{{ call_status(call.status) }}</td>
+          <td>{{ duration_label(call.duration_seconds) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card-soft mt-6">
+    <p class="text-body-md text-body">This person has not hosted or joined a call.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="mt-14 rounded-md border border-hairline p-6" aria-labelledby="actions-heading">
+  <h2 id="actions-heading" class="text-title-md text-ink">Account actions</h2>
+  <p class="mt-2 text-body-md text-muted">These take effect immediately. Accounts are never deleted.</p>
+
+  <div class="mt-6 divide-y divide-hairline">
+    {% if not account.is_verified %}
+    <div class="flex flex-wrap items-center justify-between gap-4 py-4 first:pt-0">
+      <div class="min-w-0 max-w-lg">
+        <p class="text-label-md text-ink">Mark email verified</p>
+        <p class="mt-1 text-body-md text-muted">
+          Skips the verification email so they can sign in now. Use this only when you
+          have confirmed the address another way.
+        </p>
+      </div>
+      <form method="post" action="{{ url_for('admin.verify_user', user_id=account.id) }}">
+        {{ action_form.csrf_token }}
+        <button type="submit" class="cta-small">{{ icon('check', 'h-4 w-4') }} Mark verified</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="flex flex-wrap items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
+      <div class="min-w-0 max-w-lg">
+        {% if account.is_disabled %}
+        <p class="text-label-md text-ink">Enable account</p>
+        <p class="mt-1 text-body-md text-muted">
+          Restores product sign-in. Past calls and transcripts are untouched.
+        </p>
+        {% else %}
+        <p class="text-label-md text-ink">Disable account</p>
+        <p class="mt-1 text-body-md text-muted">
+          Blocks sign-in and ends any active session. Past calls and transcripts stay
+          in place, and you can re-enable the account at any time.
+        </p>
+        {% endif %}
+      </div>
+
+      {% if account.is_disabled %}
+      <form method="post" action="{{ url_for('admin.enable_user', user_id=account.id) }}">
+        {{ action_form.csrf_token }}
+        <button type="submit" class="cta-small">{{ icon('check', 'h-4 w-4') }} Enable account</button>
+      </form>
+      {% else %}
+      {# <details> keeps the confirm step working with no JavaScript; Cancel is a plain reload. #}
+      <details class="min-w-0">
+        <summary class="cta-danger-quiet cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+          {{ icon('lock', 'h-4 w-4') }} Disable account
+        </summary>
+        <form method="post" action="{{ url_for('admin.disable_user', user_id=account.id) }}"
+              class="notice-error mt-3 flex-col items-start">
+          {{ action_form.csrf_token }}
+          <p>Disable {{ account.email }}? They are signed out immediately.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="submit" class="cta-danger h-11 px-4 text-body-md">Yes, disable</button>
+            <a href="{{ url_for('admin.user_detail', user_id=account.id) }}" class="cta-secondary h-11 px-4 text-body-md">Cancel</a>
+          </div>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

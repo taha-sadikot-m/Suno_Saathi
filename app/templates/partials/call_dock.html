@@ -1,0 +1,38 @@
+{% from "partials/icons.html" import icon %}
+<div class="sticky bottom-0 border-t border-white/10 bg-surface-dark/95 backdrop-blur">
+  <div class="mx-auto flex w-full max-w-content flex-wrap items-center gap-3 px-6 py-4 lg:px-12">
+    <button type="button" class="icon-button-on-dark" aria-pressed="false" data-mute-toggle
+            aria-label="Mute microphone">
+      {{ icon('mic') }}
+    </button>
+
+    {% if show_volume %}
+    <label class="flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2">
+      <span class="text-white/70">{{ icon('volume', 'h-5 w-5') }}</span>
+      <span class="sr-only">Call volume</span>
+      <input type="range" min="0" max="100" value="{{ 55 if profile == 'hoh' else 80 }}"
+             class="range range-xs w-24 sm:w-32" aria-label="Call volume" />
+    </label>
+    {% else %}
+    <span class="chip-on-dark h-11 px-4">
+      {{ icon('volume-low', 'h-4 w-4') }} Audio de-emphasised
+    </span>
+    {% endif %}
+
+    {% if not captions_prominent %}
+    <button type="button" class="cta-ghost-on-dark" data-caption-toggle
+            aria-expanded="false" aria-controls="caption-region">
+      {{ icon('captions', 'h-4 w-4') }} <span data-caption-toggle-label>Show captions</span>
+    </button>
+    {% endif %}
+
+    <p class="hidden items-center gap-2 text-body-md text-white/50 sm:flex" data-tts-status role="status"></p>
+
+    <form method="post" action="{{ url_for('calls.end', call_id=call.id) }}" class="ml-auto" data-end-call-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <button type="submit" class="cta-danger">
+        {{ icon('phone-end', 'h-4 w-4') }} End call
+      </button>
+    </form>
+  </div>
+</div>

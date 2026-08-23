@@ -1,0 +1,75 @@
+{% extends "layouts/admin.html" %}
+{% from "partials/admin_badges.html" import account_status, call_status %}
+{% block title %}Admin overview — Suno Saathi{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Admin</p>
+<h1 class="mt-3 text-display-md text-ink">Platform overview</h1>
+<p class="mt-3 max-w-2xl text-body-md text-body">
+  Counts across every account, call, and transcript. Open a user or call to see the detail.
+</p>
+
+<section class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" aria-label="Platform activity">
+  {% for stat in stats %}
+  <div class="stat-tile">
+    <p class="text-body-md text-muted">{{ stat.label }}</p>
+    <p class="mt-2 text-title-lg text-ink">{{ stat.figure }}</p>
+    <p class="mt-1 text-body-md text-muted">{{ stat.detail }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+<div class="mt-14 grid gap-10 lg:grid-cols-2">
+  <section>
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 class="text-title-lg text-ink">Recent signups</h2>
+      <a class="link-inline text-body-md" href="{{ url_for('admin.users') }}">All users</a>
+    </div>
+    {% if recent_users %}
+    <ul class="mt-4 divide-y divide-hairline overflow-hidden rounded-md border border-hairline">
+      {% for user in recent_users %}
+      <li>
+        <a href="{{ url_for('admin.user_detail', user_id=user.id) }}"
+           class="flex items-center gap-4 p-4 hover:bg-surface-soft">
+          <span class="avatar-initials">{{ user.initials }}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-label-md text-ink">{{ user.name }}</span>
+            <span class="mt-1 block truncate text-body-md text-muted">{{ user.email }}</span>
+          </span>
+          {% if user.is_disabled %}{{ account_status(user) }}{% endif %}
+          <span class="shrink-0 text-body-md text-muted">{{ user.created_at.strftime('%d %b') }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-4 text-body-md text-muted">No users yet.</p>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="flex items-baseline justify-between gap-4">
+      <h2 class="text-title-lg text-ink">Recent calls</h2>
+      <a class="link-inline text-body-md" href="{{ url_for('admin.calls') }}">All calls</a>
+    </div>
+    {% if recent_calls %}
+    <ul class="mt-4 divide-y divide-hairline overflow-hidden rounded-md border border-hairline">
+      {% for call in recent_calls %}
+      <li>
+        <a href="{{ url_for('admin.call_detail', call_id=call.id) }}"
+           class="flex items-center gap-4 p-4 hover:bg-surface-soft">
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-label-md text-ink">{{ call.host.name }}{% if call.guest %} and {{ call.guest.name }}{% else %} · nobody joined{% endif %}</span>
+            <span class="mt-1 block text-body-md text-muted">{{ call.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+          </span>
+          {{ call_status(call.status) }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-4 text-body-md text-muted">No calls yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
