@@ -30,6 +30,13 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "development-only-change-me")
     SQLALCHEMY_DATABASE_URI = _database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Serverless Postgres (Neon) drops idle connections when the compute
+    # suspends, so verify a connection before use and retire it well before
+    # the pooler's own idle cutoff.
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 280,
+    }
 
     APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
     RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")

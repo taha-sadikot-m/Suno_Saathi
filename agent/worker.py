@@ -27,7 +27,13 @@ from app.services.google_cloud import (
 
 load_dotenv()
 
-server = agents.AgentServer()
+# Hosts that only run web services (Render's free tier) require a bound port,
+# so hand PORT to the agent's own health server. Left unset locally, the CLI
+# picks its own default.
+_health_port = os.getenv("PORT")
+server = (
+    agents.AgentServer(port=int(_health_port)) if _health_port else agents.AgentServer()
+)
 
 
 def utc_iso() -> str:

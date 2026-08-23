@@ -21,4 +21,7 @@ COPY --from=assets /src/app/static/js/call.bundle.js.map ./app/static/js/call.bu
 RUN chown -R suno:suno /app
 USER suno
 EXPOSE 5000
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "run:app"]
+# Shell form so PORT expands: hosts like Render assign the port at runtime and
+# a hardcoded bind makes the service unreachable. The timeout covers cold
+# starts on serverless Postgres.
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-5000} --workers ${WEB_CONCURRENCY:-2} --threads 4 --timeout 120 run:app"]

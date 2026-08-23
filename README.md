@@ -113,6 +113,51 @@ Use two verified accounts with different accessibility profiles:
 10. Compare stored `stt_latency_ms`, `translation_latency_ms`, and
     `tts_latency_ms` with the MVP targets: 500 ms, 300 ms, and 2 seconds.
 
+## Deploy on Render
+
+Two services from one repository. LiveKit stays on LiveKit Cloud and Postgres
+stays managed; neither belongs on the web instance.
+
+The web service needs migrations to finish before Gunicorn starts:
+
+```shell
+python -m flask --app run.py db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app
+```
+
+On a 512 MB instance use `--workers 1 --threads 8`. Never append
+`python -m agent.worker start` to this command: `A && B & C` backgrounds the
+migration instead of sequencing it, and the agent's memory use gets the web
+process OOM-killed, which surfaces as a 502 on every path.
+
+For a native Python service, build with
+`pip install -r requirements.txt && npm ci && npm run build` and set
+`PYTHON_VERSION=3.13`. Under Docker the image `CMD` already honours `PORT`, so
+only the migration step needs an override.
+
+Every variable in `ProductionConfig.validate()` must be set or the app raises
+`Missing required production configuration` before binding the port. Because
+that check reads the environment, uploading the Google key as a Render secret
+file is not sufficient on its own:
+
+```
+GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/google-service-account.json
+```
+
+Also set `APP_BASE_URL` to the public URL, `SESSION_COOKIE_SECURE=true`, and
+`LIVEKIT_URL` to the browser-reachable `wss://` endpoint.
+
+The agent is the second service, started with `python -m agent.worker start`.
+It needs the same credentials plus `INTERNAL_API_BASE_URL` pointing at the web
+service's public URL. Without it, calls still connect and carry audio, but
+captions, translation, and type-to-speak do not work.
+
+A background worker is the right service type, but the free plan does not
+include one. On free, deploy the agent as a second web service: it binds `PORT`
+for its own health endpoint, which is enough to satisfy the platform. Free web
+services also spin down after inactivity, and nothing sends the agent inbound
+traffic, so keep it awake with an external uptime ping against its URL or
+captions will stop until it wakes.
+
 ## Production notes
 
 - Terminate HTTPS/WSS at a reverse proxy and set `SESSION_COOKIE_SECURE=true`.
