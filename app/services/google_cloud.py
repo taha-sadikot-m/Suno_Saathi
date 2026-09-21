@@ -30,6 +30,7 @@ class GoogleTextToSpeechProvider:
     VOICES = {
         "en": ("en-US", "en-US-Neural2-F"),
         "hi": ("hi-IN", "hi-IN-Neural2-A"),
+        "gu": ("gu-IN", "gu-IN-Wavenet-A"),
     }
 
     def __init__(self) -> None:

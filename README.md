@@ -1,18 +1,19 @@
 # Suno Saathi
 
-Accessible 1:1 audio calls with live Hindi/English captions and typed-response
-text-to-speech. Flask renders the product UI and owns authentication, calls,
-and transcripts. LiveKit carries audio/data, and a Python agent runs Deepgram
-STT plus Google translation and TTS.
+Accessible 1:1 audio calls with live English/Hindi/Gujarati captions and
+typed-response text-to-speech. Anyone can start or join a call without an
+account. Flask renders the product UI and owns calls and transcripts. LiveKit
+carries audio/data, and a Python agent runs Deepgram STT plus Google translation
+and TTS.
 
 ## Services
 
-- Flask, Flask-Login, SQLAlchemy, PostgreSQL
-- Resend verification and password-reset email
+- Flask, SQLAlchemy, PostgreSQL
 - Self-hosted LiveKit 1.13.5 with Redis
 - LiveKit Agents + Deepgram Nova-3
 - Google Cloud Translation v3 and Text-to-Speech
 - Tailwind/DaisyUI Jinja templates and `livekit-client`
+- Separate `/admin` console from env credentials
 
 Audio is never recorded. Only final speech/typed text, translations, speaker
 identity, timestamps, and latency measurements are persisted.
@@ -22,10 +23,9 @@ identity, timestamps, and latency measurements are persisted.
 1. Copy `.env.example` to `.env`.
 2. Generate independent random values for `SECRET_KEY` and
    `INTERNAL_AGENT_SECRET`.
-3. Add a Resend API key and a sender on a verified domain.
-4. Add Deepgram and Google Cloud credentials. Enable Cloud Translation and
+3. Add Deepgram and Google Cloud credentials. Enable Cloud Translation and
    Text-to-Speech in the Google project.
-5. Put the Google service-account JSON at
+4. Put the Google service-account JSON at
    `secrets/google-service-account.json`, or set
    `GOOGLE_APPLICATION_CREDENTIALS_HOST` to its host path.
 
@@ -84,34 +84,29 @@ python -m pytest -q
 npm run build
 ```
 
-The suite covers auth/token lifecycle, onboarding/settings persistence, call
-authorization and invite claiming, transcript privacy, idempotent agent
-ingestion, and provider contracts.
+The suite covers anonymous start/join sessions, invite claiming, transcript
+privacy, idempotent agent ingestion, Gujarati language handling, and provider
+contracts.
 
 ## Real-service acceptance checklist
 
-Use two verified accounts with different accessibility profiles:
+Use two browsers with no accounts:
 
-1. Register account A and confirm that Resend delivers a working, single-use
-   verification link. Repeat the resend cooldown and expired-link cases.
-2. Request a password reset and confirm that its link expires after one hour
-   and cannot be reused.
-3. Complete both profiles; choose English/hearing for A and
-   Hindi/deaf/cannot-speak for B.
-4. Create a call as A, open the invite while logged in as B, and confirm a
-   third account cannot claim or inspect it.
-5. Confirm raw microphone audio in both directions and incremental Nova-3
-   captions. B should receive Hindi captions when A speaks English.
-6. Type a response as B. A should receive English TTS within two seconds;
+1. Start a call as A with English/hearing. Copy the invite link.
+2. Open the invite as B, choose Hindi or Gujarati and a deaf/cannot-speak profile.
+3. Confirm a third browser cannot claim or inspect the call.
+4. Confirm raw microphone audio in both directions and incremental Nova-3
+   captions. B should receive captions in their chosen language when A speaks English.
+5. Type a response as B. A should receive English TTS within two seconds;
    B should receive a visible “Message spoken” status.
-7. Deny microphone access, interrupt the network, and reconnect. The UI must
+6. Deny microphone access, interrupt the network, and reconnect. The UI must
    expose each state and keep End Call keyboard-accessible.
-8. End from either account. Confirm duration and one idempotently finalized
+7. End from either browser. Confirm duration and one idempotently finalized
    transcript containing final speech and typed entries.
-9. Confirm each participant sees the transcript in their preferred language,
-   can download it, and a third account receives HTTP 403.
-10. Compare stored `stt_latency_ms`, `translation_latency_ms`, and
-    `tts_latency_ms` with the MVP targets: 500 ms, 300 ms, and 2 seconds.
+8. Confirm each participant sees the transcript in their preferred language
+   in the same browser, can download it, and a third browser receives HTTP 403.
+9. Compare stored `stt_latency_ms`, `translation_latency_ms`, and
+   `tts_latency_ms` with the MVP targets: 500 ms, 300 ms, and 2 seconds.
 
 ## Deploy on Render
 

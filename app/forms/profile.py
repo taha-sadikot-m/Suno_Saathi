@@ -1,17 +1,21 @@
 from flask_wtf import FlaskForm
-from wtforms import PasswordField, RadioField, SubmitField
-from wtforms.validators import EqualTo, Length, Optional
+from wtforms import RadioField, StringField, SubmitField
+from wtforms.validators import DataRequired, Length
 
 from app.models.enums import (
     CaptionFontSize,
     CaptionPosition,
     HearingStatus,
+    LANGUAGE_LABELS,
     PreferredLanguage,
     SpeakingAbility,
 )
 
 
-class ProfileForm(FlaskForm):
+class CallProfileForm(FlaskForm):
+    display_name = StringField(
+        "Your name", validators=[DataRequired(), Length(min=2, max=120)]
+    )
     hearing_status = RadioField(
         "Hearing status",
         choices=[(item.value, item.value) for item in HearingStatus],
@@ -24,7 +28,7 @@ class ProfileForm(FlaskForm):
     )
     preferred_language = RadioField(
         "Preferred language",
-        choices=[(item.value, item.value) for item in PreferredLanguage],
+        choices=[(item.value, LANGUAGE_LABELS[item]) for item in PreferredLanguage],
         validators=[],
     )
     caption_font_size = RadioField(
@@ -37,18 +41,7 @@ class ProfileForm(FlaskForm):
         choices=[(item.value, item.value) for item in CaptionPosition],
         validators=[],
     )
-    current_password = PasswordField("Current password", validators=[Optional()])
-    new_password = PasswordField(
-        "New password", validators=[Optional(), Length(min=8, max=128)]
-    )
-    confirm_password = PasswordField(
-        "Confirm new password",
-        validators=[
-            Optional(),
-            EqualTo("new_password", message="Passwords must match."),
-        ],
-    )
-    submit = SubmitField("Save changes")
+    submit = SubmitField("Continue")
 
     def validate(self, extra_validators=None):
         valid = super().validate(extra_validators)
@@ -64,13 +57,4 @@ class ProfileForm(FlaskForm):
             if not field.data:
                 field.errors = list(field.errors) + ["This choice is required."]
                 valid = False
-        if self.new_password.data and not self.current_password.data:
-            self.current_password.errors = list(self.current_password.errors) + [
-                "Enter your current password to choose a new one."
-            ]
-            valid = False
         return valid
-
-
-class OnboardingForm(ProfileForm):
-    submit = SubmitField("Complete profile")

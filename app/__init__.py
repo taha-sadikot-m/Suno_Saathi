@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 import os
-import uuid
 
-from flask import Flask, render_template, session
-from flask_login import current_user
+from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError
 
 from app.config import CONFIG_BY_NAME, ProductionConfig
-from app.extensions import bcrypt, csrf, db, limiter, login_manager, migrate
+from app.extensions import csrf, db, limiter, migrate
 
 
 def create_app(config_name: str | object | None = None) -> Flask:
@@ -22,8 +20,6 @@ def create_app(config_name: str | object | None = None) -> Flask:
 
     db.init_app(app)
     migrate.init_app(app, db)
-    login_manager.init_app(app)
-    bcrypt.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
 
@@ -33,26 +29,6 @@ def create_app(config_name: str | object | None = None) -> Flask:
 
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
-
-    @login_manager.user_loader
-    def load_user(user_id: str):
-        try:
-            user = db.session.get(_models.User, uuid.UUID(user_id))
-            if (
-                user
-                and not user.is_disabled
-                and session.get("auth_version") == user.reset_version
-            ):
-                return user
-            return None
-        except (TypeError, ValueError):
-            return None
-
-    @app.context_processor
-    def inject_shell_context():
-        return {
-            "shell_user": current_user if current_user.is_authenticated else None,
-        }
 
     @app.errorhandler(CSRFError)
     def csrf_error(error):

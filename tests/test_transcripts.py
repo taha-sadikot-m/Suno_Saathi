@@ -1,51 +1,16 @@
 from __future__ import annotations
 
-import hashlib
-import uuid
-from datetime import timedelta
-
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models import Call, Transcript, TranscriptEntry
-from app.models.enums import CallStatus, PreferredLanguage
-from app.models.user import utcnow
+from app.models import TranscriptEntry
+from app.models.clock import utcnow
+from app.models.enums import PreferredLanguage
+from tests.helpers import bind_participant, make_call
 
 
-def _make_call(host, guest):
-    call = Call(
-        room_name=f"room-{uuid.uuid4()}",
-        invite_slug=uuid.uuid4().hex[:12],
-        invite_token_hash=hashlib.sha256(uuid.uuid4().bytes).hexdigest(),
-        invite_expires_at=utcnow() + timedelta(hours=1),
-        host=host,
-        guest=guest,
-        status=CallStatus.ENDED,
-        started_at=utcnow() - timedelta(minutes=3),
-        ended_at=utcnow(),
-        duration_seconds=180,
-        finalized_at=utcnow(),
-    )
-    call.transcript = Transcript(finalized_at=utcnow())
-    db.session.add(call)
-    db.session.commit()
-    return call
-
-
-def _login(client, email):
-    client.post("/login", data={"email": email, "password": "password123"})
-
-
-def test_agent_ingest_is_authenticated_idempotent_and_validates_participant(
-    client, user_factory, app
-):
-    with app.app_context():
-        host = user_factory(email="host@example.com", name="Host")
-        guest = user_factory(email="guest@example.com", name="Guest")
-        call = _make_call(host, guest)
-        call_id = call.id
-        host_id = host.id
-
+def test_agent_ingest_is_authenticated_idempotent_and_validates_participant(client, app):
+    call_id, host_id, _guest_id = make_call(app)
     payload = {
         "provider_event_id": "dg-event-1",
         "speaker_id": str(host_id),
@@ -81,14 +46,32 @@ def test_agent_ingest_is_authenticated_idempotent_and_validates_participant(
         assert entries[0].translated_language == PreferredLanguage.ENGLISH
 
 
-def test_agent_ingest_rejects_nonparticipant(client, user_factory, app):
+def test_agent_ingest_accepts_gujarati(client, app):
+    call_id, host_id, guest_id = make_call(app)
+    response = client.post(
+        f"/internal/calls/{call_id}/entries",
+        json={
+            "provider_event_id": "gu-event-1",
+            "speaker_id": str(guest_id),
+            "type": "typed",
+            "original_text": "Kem cho",
+            "original_language": "gu",
+            "translated_text": "Hello",
+            "translated_language": "en",
+            "occurred_at": utcnow().isoformat(),
+            "is_final": True,
+        },
+        headers={"X-Agent-Secret": "test-agent-secret"},
+    )
+    assert response.status_code == 200
     with app.app_context():
-        host = user_factory(email="host@example.com")
-        guest = user_factory(email="guest@example.com")
-        outsider = user_factory(email="outsider@example.com")
-        call = _make_call(host, guest)
-        call_id = call.id
-        outsider_id = outsider.id
+        entry = db.session.scalar(select(TranscriptEntry))
+        assert entry.original_language == PreferredLanguage.GUJARATI
+
+
+def test_agent_ingest_rejects_nonparticipant(client, app):
+    call_id, _host_id, _guest_id = make_call(app)
+    other_call_id, outsider_id, _ = make_call(app, host_name="Outsider")
     response = client.post(
         f"/internal/calls/{call_id}/entries",
         json={
@@ -102,26 +85,23 @@ def test_agent_ingest_rejects_nonparticipant(client, user_factory, app):
         headers={"X-Agent-Secret": "test-agent-secret"},
     )
     assert response.status_code == 400
+    assert other_call_id
 
 
-def test_transcript_is_private_and_downloadable(
-    client, user_factory, app
-):
+def test_transcript_is_private_and_downloadable(app):
+    call_id, host_id, guest_id = make_call(app)
     with app.app_context():
-        host = user_factory(email="host@example.com", name="Host")
-        guest = user_factory(email="guest@example.com", name="Guest")
-        outsider = user_factory(email="outsider@example.com")
-        guest_email = guest.email
-        outsider_email = outsider.email
-        call = _make_call(host, guest)
+        from app.models import Call
+
+        call = db.session.get(Call, call_id)
         transcript_id = call.transcript.id
         call.transcript.entries.append(
             TranscriptEntry(
                 provider_event_id="entry-1",
                 sequence=1,
                 occurred_at=utcnow(),
-                speaker_id=host.id,
-                speaker_name=host.name,
+                speaker_id=host_id,
+                speaker_name="Host",
                 entry_type="SPEECH",
                 original_text="Hello",
                 original_language="ENGLISH",
@@ -131,15 +111,15 @@ def test_transcript_is_private_and_downloadable(
         )
         db.session.commit()
 
-    _login(client, guest_email)
-    view = client.get(f"/transcripts/{transcript_id}")
+    guest = app.test_client()
+    bind_participant(guest, call_id, guest_id)
+    view = guest.get(f"/transcripts/{transcript_id}")
     assert view.status_code == 200
     assert b"Hello" in view.data
-    download = client.get(f"/transcripts/{transcript_id}/download")
+    download = guest.get(f"/transcripts/{transcript_id}/download")
     assert download.status_code == 200
     assert b"Hello" in download.data
-    client.post("/logout")
 
-    _login(client, outsider_email)
-    assert client.get(f"/transcripts/{transcript_id}").status_code == 403
-    assert client.get(f"/transcripts/{transcript_id}/download").status_code == 403
+    outsider = app.test_client()
+    assert outsider.get(f"/transcripts/{transcript_id}").status_code == 403
+    assert outsider.get(f"/transcripts/{transcript_id}/download").status_code == 403

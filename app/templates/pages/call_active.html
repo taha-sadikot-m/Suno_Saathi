@@ -10,23 +10,27 @@
   <div class="mx-auto flex w-full max-w-content flex-wrap items-center justify-between gap-4 px-6 py-5 lg:px-12">
     <div class="flex flex-wrap items-center gap-5">
       {% for person in participants %}
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3" data-participant="{{ person.id }}">
         <span class="relative">
-          <span class="avatar-initials-on-dark {% if person.speaking %}ring-2 ring-success-border ring-offset-2 ring-offset-surface-dark{% endif %}">
+          <span class="avatar-initials-on-dark" data-presence-avatar>
             {{ person.initials }}
           </span>
         </span>
         <div>
-          <p class="text-label-md text-white">{{ person.name }}</p>
+          <p class="text-label-md text-white">
+            {{ person.name }}{% if person.is_self %} <span class="text-white/50">(You)</span>{% endif %}
+          </p>
           <p class="flex items-center gap-2 text-body-md text-white/50">
-            {% if person.speaking %}
+            <span class="flex items-center gap-2" data-presence-idle>
+              <span class="h-1.5 w-1.5 rounded-full bg-white/40"></span>
+              {{ person.language }} · <span data-presence-state>connecting…</span>
+            </span>
+            <span class="hidden items-center gap-2" data-presence-speaking>
               {% with on_dark = true, heights = [7, 13, 18, 10, 15] %}
                 {% include "partials/mock/waveform.html" %}
               {% endwith %}
               Speaking
-            {% else %}
-              <span class="h-1.5 w-1.5 rounded-full bg-white/40"></span> {{ person.language }} · connected
-            {% endif %}
+            </span>
           </p>
         </div>
       </div>
@@ -85,8 +89,10 @@
 
     {% if not captions_prominent %}
     <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-5 py-16" data-audio-panel>
-      <span class="avatar-initials-on-dark h-20 w-20 text-title-lg">PS</span>
-      <p class="text-title-lg text-white">Priya Sharma</p>
+      {% if other %}
+      <span class="avatar-initials-on-dark h-20 w-20 text-title-lg">{{ other.initials }}</span>
+      <p class="text-title-lg text-white">{{ other.name }}</p>
+      {% endif %}
       {% with on_dark = true, heights = [10, 20, 30, 16, 26, 12, 22, 32, 14, 24] %}
         {% include "partials/mock/waveform.html" %}
       {% endwith %}
@@ -132,6 +138,7 @@
   "livekitUrl": livekit_url,
   "token": livekit_token,
   "currentUserId": user.id | string,
+  "participants": participants,
   "endUrl": url_for('calls.end', call_id=call.id),
   "endedUrl": url_for('calls.ended', call_id=call.id),
   "statusUrl": url_for('calls.status', call_id=call.id),

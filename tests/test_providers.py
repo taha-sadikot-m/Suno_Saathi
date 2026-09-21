@@ -29,7 +29,7 @@ def test_fake_provider_contracts():
 
     translator = FakeTranslationProvider()
     assert translator.translate("hello", "en", "en") == "hello"
-    assert translator.translate("hello", "en", "hi") == "[hi] hello"
+    assert translator.translate("hello", "en", "gu") == "[gu] hello"
 
     audio = FakeTextToSpeechProvider().synthesize("hello", "en")
     assert audio.mime_type == "audio/pcm"
@@ -119,3 +119,5 @@ def test_google_tts_contract():
     assert audio.sample_rate == 24000
     assert requests[0]["voice"].language_code == "en-US"
     assert requests[0]["audio_config"].sample_rate_hertz == 24000
+    gu = provider.synthesize("kem cho", "gu")
+    assert requests[1]["voice"].language_code == "gu-IN"

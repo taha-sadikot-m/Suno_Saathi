@@ -24,9 +24,8 @@
     <div class="mt-3 flex items-center gap-3">
       <span class="avatar-initials">{{ call.host.initials }}</span>
       <div class="min-w-0">
-        <a class="link-inline block truncate text-label-md"
-           href="{{ url_for('admin.user_detail', user_id=call.host_user_id) }}">{{ call.host.name }}</a>
-        <p class="mt-0.5 truncate text-body-md text-muted">{{ call.host.email }}</p>
+        <p class="block truncate text-label-md">{{ call.host.name }}</p>
+        <p class="mt-0.5 truncate text-body-md text-muted">{{ enum_label(call.host.preferred_language) }}</p>
       </div>
     </div>
   </div>
@@ -37,9 +36,8 @@
     <div class="mt-3 flex items-center gap-3">
       <span class="avatar-initials">{{ call.guest.initials }}</span>
       <div class="min-w-0">
-        <a class="link-inline block truncate text-label-md"
-           href="{{ url_for('admin.user_detail', user_id=call.guest_user_id) }}">{{ call.guest.name }}</a>
-        <p class="mt-0.5 truncate text-body-md text-muted">{{ call.guest.email }}</p>
+        <p class="block truncate text-label-md">{{ call.guest.name }}</p>
+        <p class="mt-0.5 truncate text-body-md text-muted">{{ enum_label(call.guest.preferred_language) }}</p>
       </div>
     </div>
     {% else %}

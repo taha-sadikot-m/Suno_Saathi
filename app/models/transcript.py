@@ -17,8 +17,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
+from app.models.clock import utcnow
 from app.models.enums import PreferredLanguage, TranscriptEntryType
-from app.models.user import utcnow
 
 
 class Transcript(db.Model):
@@ -60,7 +60,7 @@ class TranscriptEntry(db.Model):
     sequence: Mapped[int] = mapped_column(Integer, index=True)
     occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     speaker_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
+        ForeignKey("call_participants.id", ondelete="CASCADE"), index=True
     )
     speaker_name: Mapped[str] = mapped_column(String(120))
     entry_type: Mapped[TranscriptEntryType] = mapped_column(
@@ -85,4 +85,4 @@ class TranscriptEntry(db.Model):
     )
 
     transcript = relationship("Transcript", back_populates="entries")
-    speaker = relationship("User")
+    speaker = relationship("CallParticipant")

@@ -3,7 +3,7 @@
   <label for="nav-drawer" class="icon-button border-0" aria-label="Open menu">
     {{ icon('menu') }}
   </label>
-  <a href="{{ url_for('profile.dashboard') }}" class="text-ink" aria-label="Suno Saathi home">
+  <a href="{{ url_for('pages.landing') }}" class="text-ink" aria-label="Suno Saathi home">
     {% include "partials/logo.html" %}
   </a>
   <span class="avatar-initials ml-auto h-9 w-9">{{ user.initials }}</span>

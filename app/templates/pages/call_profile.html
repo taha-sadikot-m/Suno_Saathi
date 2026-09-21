@@ -1,18 +1,20 @@
 {% extends "layouts/auth.html" %}
 {% from "partials/icons.html" import icon %}
-{% block title %}Accessibility profile — Suno Saathi{% endblock %}
+{% block title %}{% if mode == 'guest' %}Join call — Suno Saathi{% else %}Start a call — Suno Saathi{% endif %}{% endblock %}
 {% block form_width %}max-w-xl{% endblock %}
 
 {% block content %}
-<form data-onboarding method="post" action="{{ url_for('profile.onboarding') }}">
+<form data-onboarding method="post" action="{{ form_action }}">
   {{ form.csrf_token }}
   <p class="sr-only" aria-live="polite" data-step-announcement></p>
   <div class="flex items-center justify-between gap-4">
     <p class="eyebrow">Step <span data-step-current>1</span> of 5</p>
-    <p class="text-body-md text-muted">Change anytime</p>
+    <p class="text-body-md text-muted">
+      {% if mode == 'guest' %}Joining {{ host_name }}{% else %}No account needed{% endif %}
+    </p>
   </div>
 
-  <div class="mt-3 flex gap-2" role="progressbar" aria-label="Onboarding progress"
+  <div class="mt-3 flex gap-2" role="progressbar" aria-label="Call setup progress"
        aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"
        aria-valuetext="Step 1 of 5" data-step-progress>
     {% for i in range(5) %}
@@ -20,10 +22,15 @@
     {% endfor %}
   </div>
 
-  {# Step 1 — hearing #}
   <section class="mt-7" data-step-panel>
-    <h1 class="text-title-lg text-ink" tabindex="-1">How do you hear?</h1>
+    <h1 class="text-title-lg text-ink" tabindex="-1">
+      {% if mode == 'guest' %}How do you hear?{% else %}Start with how you hear{% endif %}
+    </h1>
     <p class="mt-2 text-body-md text-body">This decides how prominent captions and audio controls are.</p>
+    <label class="field-label mt-5" for="display_name">Your name</label>
+    <input id="display_name" name="display_name" type="text" required minlength="2" maxlength="120"
+           value="{{ form.display_name.data or '' }}" class="field-input mt-2"
+           autocomplete="nickname" />
     <fieldset class="mt-5 space-y-2.5">
       <legend class="sr-only">Hearing status</legend>
       {% for value, label, detail, ico in [
@@ -51,7 +58,6 @@
     </div>
   </section>
 
-  {# Step 2 — speaking #}
   <section class="mt-7 hidden" data-step-panel>
     <h1 class="text-title-lg text-ink" tabindex="-1">Do you speak on calls?</h1>
     <p class="mt-2 text-body-md text-body">If you cannot speak, a type-to-speak field stays on screen.</p>
@@ -82,7 +88,6 @@
     </div>
   </section>
 
-  {# Step 3 — language #}
   <section class="mt-7 hidden" data-step-panel>
     <h1 class="text-title-lg text-ink" tabindex="-1">Which language do you use?</h1>
     <p class="mt-2 text-body-md text-body">
@@ -93,7 +98,8 @@
       <legend class="sr-only">Preferred language</legend>
       {% for value, label, detail in [
         ('en', 'English', 'Captions and voice in English'),
-        ('hi', 'Hindi', 'Captions and voice in Hindi')
+        ('hi', 'Hindi', 'Captions and voice in Hindi'),
+        ('gu', 'Gujarati', 'Captions and voice in Gujarati')
       ] %}
       <label class="option-card onboarding-option">
         <input type="radio" name="preferred_language" value="{{ value }}" data-label="{{ label }}"
@@ -116,7 +122,6 @@
     </div>
   </section>
 
-  {# Step 4 — captions #}
   <section class="mt-7 hidden" data-step-panel>
     <h1 class="text-title-lg text-ink" tabindex="-1">How should captions look?</h1>
     <p class="mt-2 text-body-md text-body">The room preview updates as you choose.</p>
@@ -155,10 +160,9 @@
     </div>
   </section>
 
-  {# Review #}
   <section class="mt-7 hidden" data-step-panel>
     <h1 class="text-title-lg text-ink" tabindex="-1">Your room is ready</h1>
-    <p class="mt-2 text-body-md text-body">Every call loads these settings automatically.</p>
+    <p class="mt-2 text-body-md text-body">These choices apply to this call only.</p>
 
     <dl class="mt-5 divide-y divide-hairline border-y border-hairline">
       {% for field, label in [
@@ -178,7 +182,8 @@
     <div class="mt-6 flex justify-between gap-3">
       <button type="button" class="cta-secondary" data-prev-step>Back</button>
       <button type="submit" class="cta-primary">
-        Save profile and continue {{ icon('arrow-right', 'h-4 w-4') }}
+        {% if mode == 'guest' %}Join call{% else %}Start call{% endif %}
+        {{ icon('arrow-right', 'h-4 w-4') }}
       </button>
     </div>
   </section>
@@ -204,7 +209,7 @@
         <span class="relative flex h-2 w-2 shrink-0">
           <span class="absolute inline-flex h-2 w-2 animate-pulse-dot rounded-full bg-success-border motion-reduce:animate-none"></span>
         </span>
-        <span class="truncate">Priya is connected</span>
+        <span class="truncate">Ready to connect</span>
       </span>
       <span class="chip-on-dark shrink-0" data-preview-language-pair>HI → EN</span>
     </div>
@@ -219,7 +224,7 @@
 
     <div data-caption-preview class="flex min-h-52 flex-col justify-end px-4 py-4">
       <div data-preview-caption-stage>
-        <p class="text-body-md text-white/50">Priya · now</p>
+        <p class="text-body-md text-white/50">Incoming · now</p>
         <p data-caption-preview-text data-preview-primary class="mt-1 text-cap-large text-white">
           Namaste, aap mujhe sun sakte hain?
         </p>
@@ -246,7 +251,7 @@
 
   <p class="mt-4 flex items-start gap-2 text-body-md text-white/55">
     {{ icon('check', 'mt-0.5 h-4 w-4 shrink-0 text-success-border') }}
-    <span data-preview-explanation>Your choices update this room before you join your first call.</span>
+    <span data-preview-explanation>Your choices update this room before you join.</span>
   </p>
 </div>
 {% endblock %}

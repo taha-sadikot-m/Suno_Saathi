@@ -22,6 +22,7 @@ class SpeakingAbility(ValueEnum):
 class PreferredLanguage(ValueEnum):
     ENGLISH = "en"
     HINDI = "hi"
+    GUJARATI = "gu"
 
 
 class CaptionFontSize(ValueEnum):
@@ -48,6 +49,19 @@ class TranscriptEntryType(ValueEnum):
     TYPED = "typed"
 
 
-class EmailTokenPurpose(ValueEnum):
-    VERIFY_EMAIL = "verify_email"
-    RESET_PASSWORD = "reset_password"
+class ParticipantRole(ValueEnum):
+    HOST = "host"
+    GUEST = "guest"
+
+
+LANGUAGE_LABELS = {
+    PreferredLanguage.ENGLISH: "English",
+    PreferredLanguage.HINDI: "Hindi",
+    PreferredLanguage.GUJARATI: "Gujarati",
+}
+
+DEEPGRAM_LANGUAGES = {
+    "en": "en-US",
+    "hi": "hi",
+    "gu": "gu",
+}

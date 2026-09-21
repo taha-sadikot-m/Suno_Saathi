@@ -46,11 +46,11 @@
         </h1>
         <p class="hero-intro hero-reveal hero-reveal-3">
           Speak, read live captions, or type and let Suno Saathi speak for you.
-          Hindi and English move naturally in both directions.
+          English, Hindi, and Gujarati move naturally in both directions.
         </p>
         <div class="hero-actions hero-reveal hero-reveal-4">
-          <a href="{{ url_for('auth.register') }}" class="cta-primary">
-            Create free account {{ icon('arrow-right', 'h-4 w-4') }}
+          <a href="{{ url_for('calls.start') }}" class="cta-primary">
+            Start a call {{ icon('arrow-right', 'h-4 w-4') }}
           </a>
           <a href="#how-it-works" class="cta-secondary">See how it works</a>
         </div>
@@ -69,7 +69,7 @@
     <div class="fact-ticker-row">
       {% set facts = [
         ('Under 500ms', 'Caption latency target'),
-        ('Hindi and English', 'Translated both ways'),
+        ('Hindi, English, Gujarati', 'Translated both ways'),
         ('1:1 audio', 'Private, no video'),
         ('Every call', 'Transcript saved')
       ] %}
@@ -123,7 +123,7 @@
             {% include "partials/mock/caption_stream.html" %}
           {% endwith %}
         </div>
-        <a href="{{ url_for('auth.register') }}" class="cta-on-dark">Set up my profile</a>
+        <a href="{{ url_for('calls.start') }}" class="cta-on-dark">Start a call</a>
       </div>
     </div>
   </div>
@@ -192,10 +192,10 @@
   <div class="card-signature bg-signature-cream" data-reveal>
     <div class="max-w-2xl">
       <p class="eyebrow">Scenario two</p>
-      <h2 class="mt-4 text-display-md text-ink">Hindi and English, both directions.</h2>
+      <h2 class="mt-4 text-display-md text-ink">English, Hindi, and Gujarati.</h2>
       <p class="mt-4 text-title-md text-body">
-        Speak Hindi and read English captions. Type in English and the other
-        person hears natural Hindi. One engine, two languages, no separate app.
+        Speak Gujarati and read English captions. Type in Hindi and the other
+        person hears natural Gujarati. One engine, three languages, no separate app.
       </p>
     </div>
 
@@ -311,11 +311,11 @@
       </p>
     </div>
     <div class="mt-10 flex flex-wrap gap-3">
-      <a href="{{ url_for('auth.register') }}" class="cta-on-dark">Get started</a>
+      <a href="{{ url_for('calls.start') }}" class="cta-on-dark">Start a call</a>
       <a href="#how-it-works" class="cta-ghost-on-dark">See how calls work</a>
     </div>
     <p class="mt-7 text-body-md text-white/55">
-      Email, a four-step accessibility profile, then a shareable link.
+      Choose your language and accessibility profile, then share a link.
     </p>
   </div>
 </section>

@@ -39,10 +39,6 @@ class Config:
     }
 
     APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
-    RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
-    RESEND_FROM_EMAIL = os.getenv(
-        "RESEND_FROM_EMAIL", "Suno Saathi <onboarding@resend.dev>"
-    )
 
     LIVEKIT_URL = os.getenv("LIVEKIT_URL", "ws://127.0.0.1:7880")
     LIVEKIT_API_KEY = os.getenv("LIVEKIT_API_KEY", "")
@@ -61,18 +57,12 @@ class Config:
         "INTERNAL_API_BASE_URL", APP_BASE_URL
     ).rstrip("/")
 
-    VERIFY_TOKEN_TTL = timedelta(hours=24)
-    RESET_TOKEN_TTL = timedelta(hours=1)
     INVITE_TOKEN_TTL = timedelta(hours=24)
     LIVEKIT_TOKEN_TTL = timedelta(minutes=30)
-    EMAIL_RESEND_COOLDOWN = timedelta(seconds=60)
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = _bool("SESSION_COOKIE_SECURE", False)
-    REMEMBER_COOKIE_HTTPONLY = True
-    REMEMBER_COOKIE_SAMESITE = "Lax"
-    REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     PERMANENT_SESSION_LIFETIME = timedelta(hours=12)
     # Flask-WTF forwards this to itsdangerous as `max_age`, which requires
     # a plain integer of seconds; a timedelta raises TypeError on validation.
@@ -81,7 +71,6 @@ class Config:
     RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
     RATELIMIT_HEADERS_ENABLED = True
 
-    MAIL_SUPPRESS_SEND = _bool("MAIL_SUPPRESS_SEND", False)
     PROVIDER_FAKE_MODE = _bool("PROVIDER_FAKE_MODE", False)
 
     ADMIN_EMAIL = (os.getenv("ADMIN_EMAIL") or "").strip()
@@ -94,7 +83,6 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     WTF_CSRF_ENABLED = False
     RATELIMIT_ENABLED = False
-    MAIL_SUPPRESS_SEND = True
     PROVIDER_FAKE_MODE = True
     INTERNAL_AGENT_SECRET = "test-agent-secret"
     LIVEKIT_API_KEY = "test-key"
@@ -108,7 +96,6 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     SESSION_COOKIE_SECURE = True
-    REMEMBER_COOKIE_SECURE = True
 
     @classmethod
     def validate(cls) -> None:
@@ -116,8 +103,6 @@ class ProductionConfig(Config):
             "SECRET_KEY",
             "DATABASE_URL",
             "APP_BASE_URL",
-            "RESEND_API_KEY",
-            "RESEND_FROM_EMAIL",
             "LIVEKIT_API_KEY",
             "LIVEKIT_API_SECRET",
             "DEEPGRAM_API_KEY",

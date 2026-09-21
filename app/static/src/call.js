@@ -47,6 +47,36 @@ if (configNode) {
     });
   }
 
+  function presenceCard(identity) {
+    return document.querySelector(`[data-participant="${identity}"]`);
+  }
+
+  function setPresence(identity, connected) {
+    const state = presenceCard(identity)?.querySelector("[data-presence-state]");
+    if (state) state.textContent = connected ? "connected" : "waiting to join";
+  }
+
+  function setSpeaking(identity, speaking) {
+    const card = presenceCard(identity);
+    if (!card) return;
+    card.querySelector("[data-presence-idle]")?.classList.toggle("hidden", speaking);
+    const active = card.querySelector("[data-presence-speaking]");
+    active?.classList.toggle("hidden", !speaking);
+    active?.classList.toggle("flex", speaking);
+    const avatar = card.querySelector("[data-presence-avatar]");
+    ["ring-2", "ring-success-border", "ring-offset-2", "ring-offset-surface-dark"].forEach(
+      (token) => avatar?.classList.toggle(token, speaking),
+    );
+  }
+
+  function syncPresence() {
+    setPresence(config.currentUserId, room.state === ConnectionState.Connected);
+    const remote = new Set([...room.remoteParticipants.values()].map((p) => p.identity));
+    (config.participants || [])
+      .filter((person) => !person.is_self)
+      .forEach((person) => setPresence(person.id, remote.has(person.id)));
+  }
+
   async function redirectIfEnded() {
     try {
       const response = await fetch(config.statusUrl, {
@@ -165,6 +195,7 @@ if (configNode) {
       if (state === ConnectionState.Connected) {
         setConnectionState("Connected");
         startTimer();
+        syncPresence();
       } else if (state === ConnectionState.Reconnecting) {
         setConnectionState("Reconnecting…");
       } else if (state === ConnectionState.Disconnected) {
@@ -173,6 +204,19 @@ if (configNode) {
       } else {
         setConnectionState("Connecting…");
       }
+    })
+    .on(RoomEvent.ParticipantConnected, (participant) => {
+      setPresence(participant.identity, true);
+    })
+    .on(RoomEvent.ParticipantDisconnected, (participant) => {
+      setPresence(participant.identity, false);
+      setSpeaking(participant.identity, false);
+    })
+    .on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      const loud = new Set(speakers.map((speaker) => speaker.identity));
+      (config.participants || []).forEach((person) =>
+        setSpeaking(person.id, loud.has(person.id)),
+      );
     })
     .on(RoomEvent.TrackSubscribed, (track) => {
       if (track.kind !== Track.Kind.Audio) return;

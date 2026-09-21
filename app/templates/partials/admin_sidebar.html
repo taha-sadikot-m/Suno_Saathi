@@ -17,13 +17,6 @@
         </a>
       </li>
       <li>
-        <a href="{{ url_for('admin.users') }}"
-           class="nav-item {% if active_nav == 'users' %}nav-item-active{% endif %}"
-           {% if active_nav == 'users' %}aria-current="page"{% endif %}>
-          {{ icon('user') }} Users
-        </a>
-      </li>
-      <li>
         <a href="{{ url_for('admin.calls') }}"
            class="nav-item {% if active_nav == 'calls' %}nav-item-active{% endif %}"
            {% if active_nav == 'calls' %}aria-current="page"{% endif %}>

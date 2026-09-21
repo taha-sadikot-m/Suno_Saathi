@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import uuid
 from datetime import datetime, timezone
 
@@ -13,28 +14,31 @@ from flask import (
     request,
     stream_with_context,
 )
-from flask_login import current_user
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 
-from app.blueprints.guards import onboarding_required
 from app.extensions import csrf, db, limiter
-from app.models import Call, Transcript, TranscriptEntry, User
+from app.models import Call, CallParticipant, Transcript, TranscriptEntry
 from app.models.enums import PreferredLanguage, TranscriptEntryType
+from app.services.identity import participant_id_for, session_participant_ids
 
 bp = Blueprint("transcripts", __name__)
 
 
-def _private_transcript(transcript_id: uuid.UUID) -> Transcript:
+def _private_transcript(transcript_id: uuid.UUID) -> tuple[Transcript, CallParticipant]:
     transcript = db.session.get(Transcript, transcript_id)
     if not transcript:
         abort(404)
-    if not transcript.call.is_participant(current_user.id):
+    participant_id = participant_id_for(transcript.call_id)
+    if participant_id is None or not transcript.call.is_participant(participant_id):
         abort(403)
-    return transcript
+    person = db.session.get(CallParticipant, participant_id)
+    if person is None:
+        abort(403)
+    return transcript, person
 
 
-def _display_entry(entry: TranscriptEntry) -> dict:
-    preferred = current_user.preferred_language
+def _display_entry(entry: TranscriptEntry, person: CallParticipant) -> dict:
+    preferred = person.preferred_language
     translated_is_preferred = (
         entry.translated_text
         and entry.translated_language == preferred
@@ -44,7 +48,7 @@ def _display_entry(entry: TranscriptEntry) -> dict:
     return {
         "timestamp": entry.occurred_at.astimezone(timezone.utc).strftime("%H:%M:%S"),
         "speaker_name": entry.speaker_name,
-        "own": entry.speaker_id == current_user.id,
+        "own": entry.speaker_id == person.id,
         "type": entry.entry_type.value,
         "original_text": primary,
         "original_language": preferred.value if translated_is_preferred else entry.original_language.value,
@@ -59,9 +63,9 @@ def _display_entry(entry: TranscriptEntry) -> dict:
     }
 
 
-def _transcript_view(transcript: Transcript) -> dict:
+def _transcript_view(transcript: Transcript, person: CallParticipant) -> dict:
     call = transcript.call
-    other = call.other_participant(current_user.id)
+    other = call.other_participant(person.id)
     started = call.started_at or call.created_at
     duration = call.duration_seconds or 0
     return {
@@ -71,58 +75,65 @@ def _transcript_view(transcript: Transcript) -> dict:
         "date": started.strftime("%d %b %Y"),
         "duration": f"{duration // 60} min {duration % 60:02d} sec",
         "language_pair": (
-            f"{current_user.preferred_language.value.upper()} to "
+            f"{person.preferred_language.value.upper()} to "
             f"{other.preferred_language.value.upper()}"
             if other
             else "—"
         ),
-        "entries": [_display_entry(entry) for entry in transcript.entries if entry.is_final],
+        "entries": [
+            _display_entry(entry, person)
+            for entry in transcript.entries
+            if entry.is_final
+        ],
     }
 
 
 @bp.get("/transcripts/<uuid:transcript_id>")
-@onboarding_required
 def view(transcript_id: uuid.UUID):
-    transcript = _private_transcript(transcript_id)
-    other_transcripts = list(
-        db.session.scalars(
-            select(Transcript)
-            .join(Call, Transcript.call_id == Call.id)
-            .where(
-                Transcript.id != transcript.id,
-                or_(
-                    Call.host_user_id == current_user.id,
-                    Call.guest_user_id == current_user.id,
-                ),
-            )
-            .order_by(Transcript.created_at.desc())
-            .limit(5)
-        )
-    )
+    transcript, person = _private_transcript(transcript_id)
+    other_ids = [
+        item
+        for item in session_participant_ids()
+        if item != person.id
+    ]
     calls = []
-    for item in other_transcripts:
-        other = item.call.other_participant(current_user.id)
-        calls.append(
-            {
-                "transcript_id": str(item.id),
-                "other_name": other.name if other else "Guest",
-                "date": item.created_at.strftime("%d %b %Y"),
-            }
+    if other_ids:
+        other_transcripts = list(
+            db.session.scalars(
+                select(Transcript)
+                .join(Call, Transcript.call_id == Call.id)
+                .where(
+                    Transcript.id != transcript.id,
+                    Call.host_participant_id.in_(other_ids)
+                    | Call.guest_participant_id.in_(other_ids),
+                )
+                .order_by(Transcript.created_at.desc())
+                .limit(5)
+            )
         )
+        for item in other_transcripts:
+            viewer_id = participant_id_for(item.call_id)
+            other = item.call.other_participant(viewer_id) if viewer_id else None
+            calls.append(
+                {
+                    "transcript_id": str(item.id),
+                    "other_name": other.name if other else "Guest",
+                    "date": item.created_at.strftime("%d %b %Y"),
+                }
+            )
     return render_template(
         "pages/transcript.html",
-        user=current_user,
+        user=person,
         active_nav="transcripts",
-        transcript=_transcript_view(transcript),
+        transcript=_transcript_view(transcript, person),
         calls=calls,
     )
 
 
 @bp.get("/transcripts/<uuid:transcript_id>/download")
-@onboarding_required
 def download(transcript_id: uuid.UUID):
-    transcript = _private_transcript(transcript_id)
-    view_data = _transcript_view(transcript)
+    transcript, person = _private_transcript(transcript_id)
+    view_data = _transcript_view(transcript, person)
 
     @stream_with_context
     def generate():
@@ -152,7 +163,7 @@ def download(transcript_id: uuid.UUID):
 def _agent_authorized() -> bool:
     supplied = request.headers.get("X-Agent-Secret", "")
     expected = current_app.config["INTERNAL_AGENT_SECRET"]
-    return bool(expected) and __import__("hmac").compare_digest(supplied, expected)
+    return bool(expected) and hmac.compare_digest(supplied, expected)
 
 
 @bp.post("/internal/calls/<uuid:call_id>/entries")
@@ -208,7 +219,7 @@ def ingest_entry(call_id: uuid.UUID):
             )
             + 1
         )
-        speaker = db.session.get(User, speaker_id)
+        speaker = db.session.get(CallParticipant, speaker_id)
         entry = TranscriptEntry(
             transcript=call.transcript,
             provider_event_id=payload["provider_event_id"],

@@ -25,11 +25,12 @@
         {{ icon('clock', 'h-4 w-4') }}
         <span data-call-timer>00:00</span>
       </span>
-      <span class="hidden chip-on-dark sm:inline-flex">{{ icon('globe', 'h-4 w-4') }} EN to HI</span>
-      <span class="hidden chip-on-dark lg:inline-flex">Strong connection</span>
+      {% if language_pair %}
+      <span class="hidden chip-on-dark sm:inline-flex">{{ icon('globe', 'h-4 w-4') }} {{ language_pair }}</span>
+      {% endif %}
       {% else %}
-      <a href="{{ url_for('profile.dashboard') }}" class="text-body-md text-white/70 hover:text-white">
-        Back to dashboard
+      <a href="{{ url_for('pages.landing') }}" class="text-body-md text-white/70 hover:text-white">
+        Back home
       </a>
       {% endif %}
     </div>

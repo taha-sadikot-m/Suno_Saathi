@@ -7,15 +7,15 @@ from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Integer, Str
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
+from app.models.clock import utcnow
 from app.models.enums import CallStatus
-from app.models.user import utcnow
 
 
 class Call(db.Model):
     __tablename__ = "calls"
     __table_args__ = (
         CheckConstraint(
-            "guest_user_id IS NULL OR guest_user_id <> host_user_id",
+            "guest_participant_id IS NULL OR guest_participant_id <> host_participant_id",
             name="ck_calls_distinct_participants",
         ),
     )
@@ -26,11 +26,25 @@ class Call(db.Model):
     invite_token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     invite_expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
-    host_user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    host_participant_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "call_participants.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="fk_calls_host_participant",
+        ),
+        nullable=True,
+        index=True,
     )
-    guest_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    guest_participant_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(
+            "call_participants.id",
+            ondelete="SET NULL",
+            use_alter=True,
+            name="fk_calls_guest_participant",
+        ),
+        nullable=True,
+        index=True,
     )
     status: Mapped[CallStatus] = mapped_column(
         Enum(CallStatus, native_enum=False), default=CallStatus.WAITING, index=True
@@ -52,9 +66,21 @@ class Call(db.Model):
         DateTime(timezone=True), default=utcnow, onupdate=utcnow
     )
 
-    host = relationship("User", foreign_keys=[host_user_id], back_populates="hosted_calls")
+    host = relationship(
+        "CallParticipant",
+        foreign_keys=[host_participant_id],
+        post_update=True,
+    )
     guest = relationship(
-        "User", foreign_keys=[guest_user_id], back_populates="guest_calls"
+        "CallParticipant",
+        foreign_keys=[guest_participant_id],
+        post_update=True,
+    )
+    participants = relationship(
+        "CallParticipant",
+        back_populates="call",
+        foreign_keys="CallParticipant.call_id",
+        cascade="all, delete-orphan",
     )
     transcript = relationship(
         "Transcript",
@@ -63,21 +89,24 @@ class Call(db.Model):
         cascade="all, delete-orphan",
     )
 
-    def is_participant(self, user_id: uuid.UUID | str) -> bool:
-        user_id = str(user_id)
-        return str(self.host_user_id) == user_id or (
-            self.guest_user_id is not None and str(self.guest_user_id) == user_id
+    def is_participant(self, participant_id: uuid.UUID | str) -> bool:
+        participant_id = str(participant_id)
+        return str(self.host_participant_id) == participant_id or (
+            self.guest_participant_id is not None
+            and str(self.guest_participant_id) == participant_id
         )
 
-    def other_participant(self, user_id: uuid.UUID | str):
-        if str(self.host_user_id) == str(user_id):
+    def other_participant(self, participant_id: uuid.UUID | str):
+        if str(self.host_participant_id) == str(participant_id):
             return self.guest
-        if self.guest_user_id and str(self.guest_user_id) == str(user_id):
+        if self.guest_participant_id and str(self.guest_participant_id) == str(
+            participant_id
+        ):
             return self.host
         return None
 
     def activate(self) -> None:
-        if self.status == CallStatus.WAITING and self.guest_user_id:
+        if self.status == CallStatus.WAITING and self.guest_participant_id:
             self.status = CallStatus.ACTIVE
             self.started_at = self.started_at or utcnow()
 

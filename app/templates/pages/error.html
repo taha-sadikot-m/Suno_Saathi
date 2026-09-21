@@ -8,13 +8,12 @@
     <p class="eyebrow">Error 500</p>
     <h1 class="mt-4 text-display-md text-ink">{{ error_title or 'Something went wrong' }}</h1>
     <p class="mt-4 text-title-md text-body">
-      {{ error_message or 'Try again in a moment. If you were in a call, the transcript up to that point is on your dashboard.' }}
+      {{ error_message or 'Try again in a moment. If you were in a call, keep this browser open to read the transcript.' }}
     </p>
     <div class="mt-10 flex flex-wrap gap-3">
-      <a href="{{ url_for('profile.dashboard') }}" class="cta-primary">
-        Back to dashboard {{ icon('arrow-right', 'h-4 w-4') }}
+      <a href="{{ url_for('pages.landing') }}" class="cta-primary">
+        Go to home {{ icon('arrow-right', 'h-4 w-4') }}
       </a>
-      <a href="{{ url_for('pages.landing') }}" class="cta-secondary">Go to home</a>
     </div>
   </div>
 </section>

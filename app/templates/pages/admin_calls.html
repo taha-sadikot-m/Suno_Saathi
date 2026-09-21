@@ -48,13 +48,13 @@
           </a>
         </td>
         <td>
-          <a class="link-inline" href="{{ url_for('admin.user_detail', user_id=call.host_user_id) }}">{{ call.host.name }}</a>
-          <p class="mt-0.5 truncate text-body-md text-muted">{{ call.host.email }}</p>
+          <span class="text-label-md text-ink">{{ call.host.name if call.host else 'Host' }}</span>
+          <p class="mt-0.5 truncate text-body-md text-muted">{{ enum_label(call.host.preferred_language) if call.host else '—' }}</p>
         </td>
         <td>
           {% if call.guest %}
-          <a class="link-inline" href="{{ url_for('admin.user_detail', user_id=call.guest_user_id) }}">{{ call.guest.name }}</a>
-          <p class="mt-0.5 truncate text-body-md text-muted">{{ call.guest.email }}</p>
+          <span class="text-label-md text-ink">{{ call.guest.name }}</span>
+          <p class="mt-0.5 truncate text-body-md text-muted">{{ enum_label(call.guest.preferred_language) }}</p>
           {% else %}
           <span class="text-muted">Nobody joined</span>
           {% endif %}

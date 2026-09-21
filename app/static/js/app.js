@@ -85,7 +85,11 @@ function initOnboarding() {
     composer?.classList.toggle("hidden", speaking !== "cannot_speak");
     captionStage?.classList.toggle("opacity-80", !captionsProminent);
 
-    if (language === "hi") {
+    if (language === "gu") {
+      setText("[data-preview-language-pair]", "EN → GU");
+      setText("[data-preview-primary]", "Hello, can you hear me?");
+      setText("[data-preview-translation]", "નમસ્તે, શું તમે મને સાંભળી શકો છો?");
+    } else if (language === "hi") {
       setText("[data-preview-language-pair]", "EN → HI");
       setText("[data-preview-primary]", "Hello, can you hear me?");
       setText("[data-preview-translation]", "नमस्ते, क्या आप मुझे सुन सकते हैं?");
@@ -104,9 +108,11 @@ function initOnboarding() {
       speaking === "cannot_speak"
         ? ["Type and the room speaks", "A type-to-speak composer remains on screen throughout the call."]
         : ["Speak naturally", "Your microphone stays ready and captions follow the conversation."],
-      language === "hi"
+      language === "gu"
+        ? ["English arrives in Gujarati", "Incoming speech is translated into the language you selected."]
+        : language === "hi"
         ? ["English arrives in Hindi", "Incoming speech is translated into the language you selected."]
-        : ["Hindi arrives in English", "Incoming speech is translated into the language you selected."],
+        : ["Hindi and Gujarati arrive in English", "Incoming speech is translated into the language you selected."],
       [`${sizeLabel} captions at the ${positionLabel.toLowerCase()}`, "Size and position update directly inside the room."],
       ["Your accessible room is ready", "This combined setup loads automatically whenever you join a call."],
     ];

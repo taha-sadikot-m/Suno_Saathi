@@ -20,6 +20,7 @@ from livekit.plugins import deepgram
 from pydantic import ValidationError
 
 from agent.schemas import TypedMessagePacket
+from app.models.enums import DEEPGRAM_LANGUAGES
 from app.services.google_cloud import (
     GoogleTextToSpeechProvider,
     GoogleTranslationProvider,
@@ -119,7 +120,7 @@ class CallPipeline:
     ) -> None:
         speaker = self.metadata(participant)
         source_language = speaker.get("preferred_language", "en")
-        deepgram_language = "hi" if source_language == "hi" else "en-US"
+        deepgram_language = DEEPGRAM_LANGUAGES.get(source_language, "en-US")
         speech_stream = deepgram.STT(
             model="nova-3",
             language=deepgram_language,
